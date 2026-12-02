@@ -465,3 +465,5 @@
 {"id": "224487925148", "slug": "Jeonse-Fraud-Leasehold-Registration", "keyword": "전세사기 임차권등기", "title": "전세사기 임차권등기, 보증금 못 받고 이사해야 할 때 순서", "sim": 0.066, "kw": 6, "in": 4326, "out": 5446, "chars": 2261}
 {"id": "224497759432", "slug": "Will-Invalidity-Lawsuit-Grounds", "keyword": "유언무효확인소송 사유", "title": "유언무효확인소송 사유 정리: 치매 부모님의 유언장에 형제 이름만 있을 때", "sim": 0.073, "kw": 6, "in": 4676, "out": 5312, "chars": 2634}
 {"id": "224497773939", "slug": "Contributory-Portion-Claim", "keyword": "기여분 청구", "title": "기여분 청구 기준, 혼자 부모님을 모셨는데 형제가 똑같이 나누자고 할 때", "sim": 0.092, "kw": 9, "in": 4797, "out": 6353, "chars": 2627}
+{"id": "224497765603", "slug": "Inheritance-Property-Disposal-Prohibition-Injunction", "keyword": "상속재산 처분금지가처분", "title": "상속재산 처분금지가처분, 형제가 부동산을 넘기기 전 준비 순서", "sim": 0.064, "kw": 6, "in": 4316, "out": 4797, "chars": 2589}
+{"id": "224497762431", "slug": "Apartment-Defect-Lawsuit", "keyword": "아파트 하자소송", "title": "아파트 하자소송 준비, 담보책임기간 만료 전에 하자진단부터 챙기세요", "sim": 0.099, "kw": 6, "in": 8932, "out": 11672, "chars": 2257}

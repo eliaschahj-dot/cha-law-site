@@ -469,3 +469,4 @@
 {"id": "224497762431", "slug": "Apartment-Defect-Lawsuit", "keyword": "아파트 하자소송", "title": "아파트 하자소송 준비, 담보책임기간 만료 전에 하자진단부터 챙기세요", "sim": 0.099, "kw": 6, "in": 8932, "out": 11672, "chars": 2257}
 {"id": "224497768877", "slug": "Reserved-Portion-Limitation-Period", "keyword": "유류분 소멸시효", "title": "유류분 소멸시효 1년·10년, 형제의 증여를 뒤늦게 알았다면 기산점부터 확인하세요", "sim": 0.043, "kw": 6, "in": 4469, "out": 5696, "chars": 2540}
 {"id": "224497777114", "slug": "Inheritance-Recovery-Claim", "keyword": "상속회복청구", "title": "상속회복청구 기간 3년·10년, 형제가 몰래 상속등기를 마친 경우", "sim": 0.064, "kw": 6, "in": 4854, "out": 7189, "chars": 2342}
+{"id": "224506758989", "slug": "Forced-Heirship-Return-Claim", "keyword": "유류분반환청구", "title": "유류분반환청구, 형제만 증여받았다는 사실을 장례 후에야 알았을 때 확인할 것", "sim": 0.115, "kw": 6, "in": 5341, "out": 5964, "chars": 2983}

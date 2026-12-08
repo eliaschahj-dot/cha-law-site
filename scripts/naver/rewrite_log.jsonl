@@ -470,3 +470,4 @@
 {"id": "224497768877", "slug": "Reserved-Portion-Limitation-Period", "keyword": "유류분 소멸시효", "title": "유류분 소멸시효 1년·10년, 형제의 증여를 뒤늦게 알았다면 기산점부터 확인하세요", "sim": 0.043, "kw": 6, "in": 4469, "out": 5696, "chars": 2540}
 {"id": "224497777114", "slug": "Inheritance-Recovery-Claim", "keyword": "상속회복청구", "title": "상속회복청구 기간 3년·10년, 형제가 몰래 상속등기를 마친 경우", "sim": 0.064, "kw": 6, "in": 4854, "out": 7189, "chars": 2342}
 {"id": "224506758989", "slug": "Forced-Heirship-Return-Claim", "keyword": "유류분반환청구", "title": "유류분반환청구, 형제만 증여받았다는 사실을 장례 후에야 알았을 때 확인할 것", "sim": 0.115, "kw": 6, "in": 5341, "out": 5964, "chars": 2983}
+{"id": "224506782243", "slug": "Will-Notarization-Procedure", "keyword": "유언공증 절차", "title": "유언공증 절차, 증인 요건과 준비 서류부터 공증 후 남는 쟁점까지", "sim": 0.056, "kw": 7, "in": 8832, "out": 12987, "chars": 2464}

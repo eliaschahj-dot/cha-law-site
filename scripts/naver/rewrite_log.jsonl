@@ -471,3 +471,5 @@
 {"id": "224497777114", "slug": "Inheritance-Recovery-Claim", "keyword": "상속회복청구", "title": "상속회복청구 기간 3년·10년, 형제가 몰래 상속등기를 마친 경우", "sim": 0.064, "kw": 6, "in": 4854, "out": 7189, "chars": 2342}
 {"id": "224506758989", "slug": "Forced-Heirship-Return-Claim", "keyword": "유류분반환청구", "title": "유류분반환청구, 형제만 증여받았다는 사실을 장례 후에야 알았을 때 확인할 것", "sim": 0.115, "kw": 6, "in": 5341, "out": 5964, "chars": 2983}
 {"id": "224506782243", "slug": "Will-Notarization-Procedure", "keyword": "유언공증 절차", "title": "유언공증 절차, 증인 요건과 준비 서류부터 공증 후 남는 쟁점까지", "sim": 0.056, "kw": 7, "in": 8832, "out": 12987, "chars": 2464}
+{"id": "224506767658", "slug": "Inheritance-Right-Loss-Declaration", "keyword": "상속권 상실 선고", "title": "상속권 상실 선고, 양육하지 않은 부모가 상속인으로 나타났을 때 준비 순서", "sim": 0.026, "kw": 6, "in": 5060, "out": 12000, "chars": 1036}
+{"id": "224506767658", "slug": "Inheritance-Right-Forfeiture-Declaration", "keyword": "상속권 상실 선고", "title": "상속권 상실 선고, 양육하지 않은 부모가 상속인으로 나타났을 때 대응 순서", "sim": 0.073, "kw": 6, "in": 10222, "out": 12949, "chars": 2628}

@@ -1,331 +1,108 @@
 ---
-/* 홈 — 2026.10.20 마케터 시안(index.html)을 그대로 옮김.
-   구성: 히어로 → 자격 띠 → 다크 인용 → 더 받아내는 방법(6) → 맡는 일(떠나기 전/뒤) → 칼럼 3 → 선언+기사 → 현장+편지 → 비용 → FAQ → 상담 신청서 */
+/* 홈 — 2026.12.18 시쓰네 마케팅 개편 시안(도아 서초 구조 참고)을 옮김.
+   구성: 히어로(정장 사진·표창·이력 띠) → 성공사례 → 변호사 소개(현장 사진벽) → 업무 분야(기한 표시) → 상속 칼럼(NEW) → 상담 신청서
+   이전 홈은 git 기록에 남아 있습니다. */
 import Base from '../layouts/Base.astro';
 import ConsultForm from '../components/ConsultForm.astro';
 import { site } from '../data/site';
-import Icon from '../components/Icon.astro';
-import Mark from '../components/Mark.astro';
-import CrossBand from '../components/CrossBand.astro';
+import { getPublicColumns, postPath, fmtDate } from '../data/posts';
 import '../styles/marketer.css';
 
-const creds: [string, string, string, string][] = [
-  ['표창', '서울특별시장 표창', '2023.12', 'award'],
-  ['공익', '서울시 공익변호사', '2020년부터', 'public'],
-  ['위원', '변협 성년후견회 전문위원', '대한변호사협회', 'committee'],
-  ['소속', '법무법인 베율 부대표', '세무사·회계사와 한 팀', 'firm'],
-  ['학력', 'KAIST 사회적기업가 MBA', '건축학·법학 복수전공', 'education'],
-  ['기록', '상속 칼럼 120편 이상', '직접 쓰고 직접 답합니다', 'pen'],
+const certs = [
+  ['/img/award-seoul.webp', '서울특별시장 표창장', '서울특별시장 표창', '2023.12 · 시민 법률복지 기여'],
+  ['/img/kisti.webp', 'KISTI 패밀리기업 지정서', 'KISTI 패밀리기업 지정', '2024 · 리걸테크 기업 온전'],
 ];
 
+// 성공사례: 실제 사건만 올립니다. (지어낸 예시는 변호사 광고 규정 위반)
 const cases = [
-  { icon: 'search-doc', cat: '청구 · 상속재산 찾기', stamp: '숨은 증여까지 찾아냅니다', stampSub: '나눌 파이부터 키웁니다', k: '먼저 청구하는 쪽', chip: '사실조회 · 감정', h: '다른 형제가 미리 받아 간 재산이 있다면', from: '눈에 보이는<br />예금·부동산만 계산', to: '과거 증여까지 더해<br />상속재산 확정', desc: '상속재산 분할은 나눌 파이가 얼마인지 확정하는 데서 시작합니다. 예금, 보험금, 부동산뿐 아니라 다른 형제가 미리 받아 간 증여 재산까지 금융기관과 관공서 사실조회로 찾아냅니다. 하나만 빠져도 내 몫이 달라집니다.' },
-  { icon: 'heart', cat: '청구 · 기여분', stamp: '모셔온 세월을 증명합니다', stampSub: '기여분 인정', k: '먼저 청구하는 쪽', chip: '특별한 부양 입증', h: '부모님을 오랜 시간 홀로 모셔왔다면', from: '“내가 10년 간병했다”<br />말 한마디', to: '요양병원 기록·카드 내역·<br />간병 일지로 재구성', desc: '기여분은 감정이 아니라 논리로 인정받습니다. 법원은 그 부양이 ‘특별한’ 것이었는지를 엄격하게 따집니다. 객관적인 기록을 법리의 언어로 다시 세워 기여한 만큼의 몫을 받아냅니다.' },
-  { icon: 'scale', cat: '청구 · 유류분', stamp: '유류분을 돌려받습니다', stampSub: '한 사람에게 다 갔을 때', k: '먼저 청구하는 쪽', chip: '유류분 반환 청구', h: '유언으로 재산이 한 형제에게 전부 갔다면', from: '남긴 뜻대로라면<br />내 몫은 0원', to: '법정상속분의 절반까지<br />반환 청구', desc: '유언이나 생전 증여로 재산이 한쪽에 몰려도, 자녀와 배우자는 법정상속분의 절반을 유류분으로 돌려받을 수 있습니다. 안 날부터 1년, 상속이 시작된 날부터 10년이라는 기한이 있어 서둘러야 합니다.' },
-  { no: true, icon: 'shield', cat: '방어 · 특별수익', stamp: '내 몫을 지켜냅니다', stampSub: '특별수익 공격을 받을 때', k: '소장을 받은 쪽', chip: '특별수익 방어', h: '“너, 예전에 돈 받아 갔잖아” 소장이 왔다면', from: '학비·전세 자금·생활비<br />모두 미리 받은 상속분?', to: '부양 차원의<br />지원이었음을 입증', desc: '상대방이 과거에 받은 돈을 전부 특별수익이라 주장하며 내 몫을 깎으려 할 때입니다. 단순한 생활비나 부양 차원의 지원이었음을 입증해, 깎일 뻔한 상속분을 그대로 지켜냅니다.' },
-  { no: true, icon: 'list-x', cat: '방어 · 기여분 반박', stamp: '부풀린 기여도를 걷어냅니다', stampSub: '과도한 기여분 주장', k: '소장을 받은 쪽', chip: '기여분 반박', h: '“내가 다 모셨으니 내 몫이다” 주장이 나왔다면', from: '있지도 않은<br />기여도 주장', to: '‘특별’하지 않았음을<br />조목조목 반박', desc: '다른 형제가 기여를 부풀려 상속재산 대부분을 가져가려 할 때입니다. 그 기여가 법이 말하는 특별한 부양이 아니었음을 하나씩 짚어, 정당한 내 몫을 되찾습니다.' },
-  { icon: 'coins-home', cat: '분할 이후 · 등기·세금', stamp: '새는 돈까지 챙깁니다', stampSub: '받은 뒤의 손실을 막습니다', k: '분할을 마친 뒤', chip: '상속세 · 상속등기', h: '받고 나서 세금으로 새지 않도록', from: '분할 따로,<br />세금 따로', to: '나누는 방법부터<br />세금까지 함께 설계', desc: '같은 재산도 누가 얼마를 받느냐에 따라 상속세가 달라집니다. 법무법인 베율의 세무사·회계사와 한 팀으로 분할 방식과 신고, 상속등기까지 끝까지 챙겨 실제로 손에 남는 몫을 키웁니다.' },
+  { tg: '성년후견 개시', bx: '딸 단독 후견인 선임', t: '뇌출혈로 쓰러진 아버지, 병원비 한 푼을 찾을 수 없던 가족', p: '예금·보험이 모두 본인 명의라 병원비를 찾을 수 없었음', r: '딸 단독 후견인 선임', d: '수임 2일 만에(발병 9일 만에) 청구서를 냈고, 법원 보정 6개 항목에 세 차례 자료를 보냈습니다. 청구한 대로 딸이 단독 후견인이 되어 예금·보험·통신 업무를 처리할 수 있게 되었습니다.', c: '성년후견 · 접수부터 153일' },
+  { tg: '미수금 회수', bx: '1심 전부 승소', t: '“검수 완료”라 해 놓고 중도금 1,188만 원을 주지 않은 발주사', p: '검수 완료 확인 후 중도금 네 차례 약속, 수개월 미지급', r: '청구액 전액 + 연 12% 지연손해금', d: '계약서 검수간주 조항과 지급 약속을 근거로 내용증명 뒤 소송을 냈습니다. 카카오톡·피그마 기록을 증거 6종으로 재구성해 상대 법무법인의 반박을 모두 막고, 감정 없이 전부 승소했습니다.', c: '기업법무 · 서울동부지방법원 · 2026.09.30 선고' },
 ];
 
-// 맡는 일: 떠나기 전(설계) / 떠난 뒤(분쟁). page = 상세 랜딩 페이지, topic = 상담 신청서 미리 선택
-const pre = [
-  { id: 'k-will', icon: 'will', b: '유언', d: '자필 유언은 전문·날짜·주소·성명·날인 중 하나만 빠져도 무효가 될 수 있습니다. 형식부터 바로 세웁니다.', li: ['특정 자녀에게 더 남기고 싶을 때', '자필 유언장을 써 두었는데 효력이 걱정될 때'], chip: ['자필 유언 필수 요건', '5가지'], page: '/will', topic: '유언', name: '유언' },
-  { id: 'k-guardianship', icon: 'guardian', b: '성년후견', d: '부모님이 치매 진단을 받으셨다면, 재산이 몰래 처분되기 전에 후견인 지정과 재산관리를 설계합니다.', li: ['부모님이 치매 진단을 받으셨을 때', '형제가 부모님 재산을 마음대로 쓰는 것 같을 때'], chip: ['후견의 종류', '4가지'], page: '/guardianship', topic: '후견', name: '성년후견' },
-  { id: 'k-inheritance-tax', icon: 'calc', b: '상속세 · 증여 설계', d: '같은 재산도 누가 얼마를 받느냐에 따라 세금이 달라집니다. 베율의 세무사·회계사와 한자리에서 봅니다.', li: ['상속세가 얼마나 나올지 모를 때', '미리 증여해 두는 것이 나을지 고민될 때'], chip: ['상속세 신고 기한', '6개월'], page: '/tax', topic: '세금', name: '상속세 · 증여 설계' },
-  { id: 'k-my-wishes', icon: 'letter', b: '내 뜻 전달서', d: '치매나 사고에 대비해 돌봄과 재산관리에 대한 뜻을 미리 문서로 남겨 가족 간 다툼의 불씨를 없앱니다.', li: ['부모님이 아직 건강하실 때 대비하고 싶을 때', '형제 사이에 돌봄·재산 문제로 갈등이 예상될 때'], chip: ['작성 시기', '지금'], page: '/guardianship', topic: '후견', name: '내 뜻 전달서' },
-];
-const post = [
-  { id: 'k-inheritance-division', icon: 'pie', b: '상속재산분할', d: '협의가 되지 않으면 심판으로 갑니다. 미리 받아 간 증여와 기여분까지 반영해 나눌 몫을 다시 계산합니다.', li: ['형제끼리 나누는 비율이 합의되지 않을 때', '누군가 생전에 재산을 미리 받아 갔을 때'], chip: ['정해진 청구 기한', '없음'], page: '/dispute', topic: '분할', name: '상속재산분할' },
-  { id: 'k-yuryubun', icon: 'scale', b: '유류분', d: '유언으로 한 사람에게 전부 남겨도, 자녀와 배우자는 법정상속분의 절반까지 돌려받을 수 있습니다.', li: ['유언으로 재산이 한 형제에게 전부 갔을 때', '생전에 특정 자녀에게 아파트를 증여했을 때'], chip: ['반환 청구 기한', '1년'], page: '/legal-reserve', topic: '유류분', name: '유류분' },
-  { id: 'k-renunciation', icon: 'clock', b: '상속포기 · 한정승인', d: '빚이 더 많은 상속은 상속이 시작된 것을 안 날부터 3개월 안에 결정해야 합니다.', li: ['돌아가신 분의 빚이 재산보다 많을 때', '재산과 빚 규모를 아직 모를 때'], chip: ['신고 기한', '3개월'], page: '/renunciation', topic: '포기', name: '상속포기 · 한정승인' },
-  { id: 'k-registration', icon: 'home-key', b: '상속등기 · 명의신탁', d: '부동산이 얽힌 상속은 등기와 명의 문제까지 정리해야 끝납니다. 건축을 함께 공부해 도면까지 읽습니다.', li: ['상속받은 부동산 명의를 정리해야 할 때', '실제 주인과 등기 명의가 다른 부동산이 있을 때'], chip: ['취득세 신고 기한', '6개월'], page: '/registration', topic: '분할', name: '상속등기 · 명의신탁' },
+const groups: [string, [string, string, string, string?][]][] = [
+  ['떠난 뒤 · 분쟁', [['상속재산분할', '/dispute', '형제 간 나누기 다툼'], ['유류분', '/legal-reserve', '미리 받아 간 재산 돌려받기', '1년'], ['기여분', '/contribution', '모신 세월 인정받기', '분할 전'], ['특별수익', '/special-benefit', '생전 증여 반영'], ['상속등기 · 명의신탁', '/registration', '부동산 명의 정리'], ['상속세', '/tax', '나누는 방법과 세금', '6개월']]],
+  ['빚 · 상속포기', [['상속포기', '/renunciation', '빚이 더 많을 때', '3개월'], ['한정승인', '/renunciation', '받은 재산 안에서만 갚기', '3개월'], ['상속재산 조회', '/guide/estate-search', '재산·빚 한 번에 찾기'], ['돌아가신 뒤 할 일', '/guide/after-death', '기한 순서대로']]],
+  ['떠나기 전 · 설계', [['유언', '/will', '공정증서·자필 유언'], ['성년후견', '/guardianship', '치매 부모님 재산 보호', '진단 전'], ['치매 부모님', '/guide/dementia-parent', '지금 할 수 있는 일'], ['증여 · 상속세 설계', '/tax', '10년 합산까지 계산']]],
 ];
 
-const reads = [
-  { n: '기여분 · 특별수익', h: '내가 청구하는 쪽일 때, 소장을 받은 쪽일 때', p: '상속재산을 찾는 법, 기여분을 기록으로 증명하는 법, 특별수익 공격을 막는 법. 입장에 따라 준비할 것이 완전히 다릅니다.', href: '/columns/Inheritance-Lawyer-Hiring' },
-  { n: '변호 철학', h: '변호사가 비효율일수록 의뢰인이 이기는 이유', p: '“소송합시다”는 변호사에게 가장 쉬운 말입니다. 왜 합의안을 먼저 꺼내는지, 왜 판결문을 홍보에 쓰지 않는지, 제가 일하는 방식을 그대로 적었습니다.', href: '/columns/224168329637' },
-  { n: '기한', h: '상속포기와 한정승인, 3개월 안에 무엇을 결정해야 하나', p: '포기하면 다음 순위 가족에게 빚이 넘어가고, 한정승인은 물려받은 재산 한도에서만 갚습니다. 기한이 지났을 때 남는 길까지 정리했습니다.', href: '/columns/Inheritance-Renunciation-Limited-Acceptance' },
-];
-
-const faq = [
-  ['상담은 변호사가 직접 하나요?', '네. 남겨주신 내용은 사무실 직원을 거치지 않고 제가 직접 읽고, 판단하고, 답합니다. 신청 후 24시간 안에 변호사가 직접 연락드립니다.'],
-  ['돌아가신 지 3개월이 다 되어 갑니다. 상속포기를 해야 하나요?', '상속포기와 한정승인은 상속이 시작된 것을 안 날부터 3개월 안에 가정법원에 신고해야 합니다. 빚이 재산보다 많은지 확실하지 않다면 한정승인을 먼저 검토하고, 포기하면 다음 순위 가족에게 빚이 넘어갈 수 있다는 점도 함께 봐야 합니다. 기한이 얼마 남지 않았다면 바로 연락 주세요.'],
-  ['형제 한 명이 생전에 아파트를 받았습니다. 돌려받을 수 있나요?', '생전 증여도 유류분 계산에 들어갑니다. 유류분 반환은 상속이 시작된 사실과 반환해야 할 증여를 안 날부터 1년, 상속이 시작된 날부터 10년 안에 청구해야 합니다. 상속재산분할에서는 특별수익으로 반영해 내 몫을 다시 계산할 수도 있습니다.'],
-  ['부모님이 치매 진단을 받으셨는데 재산 문제가 걱정됩니다.', '성년후견을 개시해 후견인을 정하면 재산이 마음대로 처분되는 것을 막을 수 있습니다. 판단 능력이 남아 계실 때라면 유언이나 신탁, 내 뜻 전달서로 미리 뜻을 남기는 방법도 있습니다.'],
-  ['상속세까지 같이 봐주시나요?', '법무법인 베율의 세무사·회계사와 한 팀으로, 나누는 방법이 세금에 미치는 영향까지 함께 봅니다. 상속세 신고 기한은 상속이 시작된 달의 말일부터 6개월입니다.'],
-  ['형제가 부모님 재산을 미리 빼돌린 것 같은데 증거가 없습니다.', '지금 증거가 없어도 괜찮습니다. 심판이나 소송 절차에서 금융기관과 관공서에 사실조회를 신청하면 계좌 거래 내역과 부동산 이전 기록을 확인할 수 있습니다. 어느 은행, 어느 시기가 의심되는지 정도만 알려주셔도 출발할 수 있습니다.'],
-];
-const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
-
-const shots = [
-  ['/img/field-01.webp', '재산 보호와 상속 설계 강연'],
-  ['/img/field-02.webp', '공익 법률 강연 현장'],
-  ['/img/field-03.webp', '상속 설계 강연에 모인 시민들'],
-  ['/img/field-04.webp', '소셜벤처 박람회 부스'],
-  ['/img/field-05.webp', '지역 주민 대상 법률 강연'],
-  ['/img/field-06.webp', '부스에서 계약서 상담 중인 차형진 변호사'],
-  ['/img/field-07.webp', '강연장 전경'],
-  ['/img/field-08.webp', '소셜밸류커넥트 부스 현장'],
-];
+// 상속 칼럼: 최신 5편. 빌드 시점 기준 7일 안에 올라온 글은 NEW
+const cols = (await getPublicColumns()).filter((p) => p.section === '상속').slice(0, 5);
+const now = Date.now();
+const isNew = (d: string) => now - new Date(d + 'T00:00:00+09:00').getTime() < 7 * 86400000;
+const tagOf = (t: string) => (/유류분/.test(t) ? '유류분' : /포기|한정승인/.test(t) ? '상속포기' : /유언/.test(t) ? '유언' : /후견|특별대리인/.test(t) ? '후견' : '상속분쟁');
 ---
-<Base title="상속 변호사 차형진 | 상속 분쟁, 더 많이 받아내는 일만큼은 자신 있습니다" rawTitle description="상속 분쟁, 더 많이 받아내는 일만큼은 자신 있습니다. 상속 사건만 맡는 차형진 변호사(법무법인 베율 부대표). 상속재산분할·유류분·상속포기·성년후견·유언까지 변호사가 직접 상담하고 수행합니다." jsonLd={faqLd}>
+<Base title="상속 변호사 차형진 | 상속 분쟁, 더 많이 받아내는 일만큼은 자신 있습니다" rawTitle description="상속 분쟁, 더 많이 받아내는 일만큼은 자신 있습니다. 상속 사건을 맡는 차형진 변호사. 상속재산분할·유류분·상속포기·성년후견·유언까지 상담도, 서면도, 재판도 변호사가 직접 합니다.">
+<div class="nx">
+
+<section class="nh p">
+  <img class="pimg" src="/img/profile.webp" alt="정장 차림으로 서류를 든 차형진 변호사" width="1279" height="1600" fetchpriority="high" />
+  <div class="shade"></div>
+  <div class="nh-w">
+    <p class="nh-kick">상속 전문 변호사 차형진</p>
+    <h1><span>상속 분쟁, 더 많이 받아내는</span><span>일만큼은 자신 있습니다</span></h1>
+    <p class="nh-sub">상담도, 서면도, 재판도 변호사가 직접 합니다</p>
+    <a class="pill w nh-cta" href="#consult">1:1 상속 상담 신청 →</a>
+    <div class="certs">
+      {certs.map(([src, alt, t, s], i) => <button type="button" class="plq" data-c={i}><span class="f"><img src={src} alt={alt} loading="lazy" /></span><em>{t}<small>{s}</small></em></button>)}
+    </div>
+    <div class="ql cred">
+      <div><strong>성년후견회 전문위원</strong><b>대한변호사협회</b></div>
+      <div><strong>KAIST MBA</strong><b>사회적기업가 과정</b></div>
+      <div><strong>서울시 공익변호사</strong><b>2020년부터</b></div>
+      <div><strong>리걸테크 기업 대표</strong><b>온전 주식회사</b></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="cases"><div class="wrap">
+  <div class="shd"><p class="sk">차형진 변호사</p><h2 class="sh">상속 변호사 <em>성공사례</em></h2><p class="sp">첫 상담부터 결과까지, 의뢰인과 같이 만든 결과입니다. 의뢰인을 알아볼 수 없도록 이름과 지역은 적지 않았습니다.</p></div>
+  <div class="cs">
+    <article class="feat" id="feat" aria-live="polite">
+      <div class="hd"><b>대표 사례</b><div class="ar"><button type="button" data-d="-1" aria-label="이전 사례">‹</button><button type="button" data-d="1" aria-label="다음 사례">›</button></div></div>
+      <span class="bx" data-f="bx">{cases[0].bx}</span><h3 data-f="t">{cases[0].t}</h3><p class="ds" data-f="d">{cases[0].d}</p><p class="ct" data-f="c">{cases[0].c}</p>
+      <div class="dt">{cases.map((_, i) => <i class={i === 0 ? 'on' : ''}></i>)}</div>
+    </article>
+    <div class="mini">
+      {cases.map((x, i) => <button type="button" data-i={i} aria-current={i === 0 ? 'true' : 'false'}><span class="tg">{x.tg}</span><b>{x.t}</b><span class="sum">{x.p} → <strong>{x.r}</strong></span></button>)}
+    </div>
+  </div>
+  <p class="cnote">사례마다 사실관계가 달라 결과도 달라질 수 있습니다.</p>
+</div></section>
+
+<div class="lv on"><section class="sec k5"><div class="wrap g">
+  <div class="tx stick">
+    <p class="role">차형진 대표 변호사</p>
+    <h2>무료 법률상담 &amp; 강연까지<br /> <em>의뢰인을 만나고 다니는 이유</em></h2>
+    <p class="d">로펌에서 가족 사이의 재산 분쟁을 맡으며, 조금만 일찍 만났다면 막을 수 있었던 다툼을 너무 많이 봤습니다. 그래서 사건이 오기를 기다리지 않고 강연장과 무료 상담 현장으로 먼저 찾아갑니다. 이미 분쟁이 시작됐다면, 그때부터는 내 몫을 끝까지 찾아냅니다.</p>
+    <p class="cr">서울특별시장 표창 · 서울시 공익변호사 · 변협 성년후견회 전문위원</p>
+    <a class="pill n" href="/inheritance-lawyer">더보기 →</a>
+  </div>
+  <div class="mas">
+    <div class="m1"><figure><img src="/img/field-03.webp" alt="청중이 가득 찬 상속 설계 강연장" loading="lazy" /></figure><figure><img src="/img/field-06.webp" alt="부스에서 계약서 상담 중인 차형진 변호사" loading="lazy" /></figure><figure><img src="/img/field-05.webp" alt="지역 주민 대상 법률 강연" loading="lazy" /></figure></div>
+    <div class="m2"><figure><img src="/img/consult-citizen.webp" alt="공익 법률상담에서 시민과 이야기하는 차형진 변호사" loading="lazy" /></figure><figure><img src="/img/field-01.webp" alt="재산 보호와 상속 설계 강연" loading="lazy" /></figure><figure><img src="/img/field-04.webp" alt="소셜벤처 박람회 부스" loading="lazy" /></figure></div>
+  </div>
+</div></section></div>
+
+<section class="sec" id="fields"><div class="wrap split">
+  <div><p class="sk">상속 전문 변호사</p><h2 class="sh">업무 분야<br /><em>한눈에 보기</em></h2><p class="sp">분야를 고르면 맡는 사건 종류를 확인할 수 있습니다. <b style="color:#B4513F">빨간 표시</b>는 놓치면 안 되는 기한입니다.</p>
+    <div class="tabs" role="tablist">{groups.map(([t], i) => <button type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-g={i}>{t}<span>›</span></button>)}</div>
+  </div>
+  <div class="card0 board">
+    {groups.map(([t, items], i) => <div class="grid2" data-gp={i} hidden={i !== 0}>{items.map(([n, u, d, k]) => <a href={u}><span>{n}{k && <em class="due">{k}</em>}<span>{d}</span></span><i>→</i></a>)}</div>)}
+    <div class="bt"><span>선택한 분야 · <b style="color:var(--ink)" id="gsel">{groups[0][0]}</b></span><a href="/inheritance">상속 분야 전체 보기 ›</a></div>
+  </div>
+</div></section>
+
+<section class="sec" id="reads"><div class="wrap split">
+  <div><p class="sk">상속 칼럼</p><h2 class="sh">결정하기 전에<br /><em>먼저 읽어 보세요</em></h2><p class="sp">변호사가 직접 쓰는 상속 칼럼을 날짜순으로 모았습니다.</p><a class="pill ol" style="margin-top:28px" href="/columns">칼럼 전체 보기 →</a></div>
+  <div class="card0 list">
+    {cols.map((c) => <a href={postPath(c)}><em>{tagOf(c.title)}</em><b>{c.title}{isNew(c.date) && <span class="new">NEW</span>}</b><time datetime={c.date}>{fmtDate(c.date)}</time><i>→</i></a>)}
+  </div>
+</div></section>
+
+</div>
+
 <div class="mk">
-
-  <!-- 1 HERO -->
-  <header class="hero" id="hero">
-    <svg class="ornament" viewBox="0 0 640 520" aria-hidden="true"><g class="ink"><circle cx="470" cy="170" r="150"/><circle cx="470" cy="170" r="210"/><circle cx="470" cy="170" r="270"/></g><path d="M120 420 L320 250 L520 420"/><path d="M170 380v120h300V380"/><path d="M320 250v-60"/><path d="M240 190h160"/><circle cx="320" cy="170" r="14"/><circle cx="240" cy="150" r="12"/><circle cx="400" cy="150" r="12"/><path d="M240 162v28M400 162v28"/><path d="M300 500v-70h40v70"/></svg>
-    <div class="wm"><Mark /></div>
-    <div class="wrap">
-      <div class="herogrid">
-        <div>
-          <div class="badge">부동산 · 상속 전문 <b>차형진 변호사</b> · 법무법인 베율 부대표</div>
-          <div class="hero-brief" aria-label="한 줄 요약"><span>상속 · 부동산 두 분야</span><span>법무법인 베율 부대표</span><span>삼성역 8번 출구</span><a href={site.phoneHref}>전화 {site.phone}</a></div>
-          <h1><span class="ln">상속 분쟁, 더 많이 받아내는</span><span class="ln amt">일만큼은 자신 있습니다.</span></h1>
-          <div class="hero-sub">숨은 증여 재산까지 찾아내고, 모셔온 세월은 <b>기록으로 증명합니다.</b> 상담도, 서면도, 재판도 <b>변호사가 직접</b> 합니다.</div>
-          <div class="cta-row">
-            <a class="btn btn-p" href="#consult">1:1 상속 상담 신청</a>
-            <a class="btn btn-s" href="#judge">더 받아내는 방법 보기</a>
-          </div>
-          <div class="hero-note">상담 내용은 사무실을 거치지 않고 변호사에게 바로 전달됩니다. 24시간 안에 직접 연락드립니다.</div>
-        </div>
-        <figure class="hero-photo">
-          <img src="/img/hero-lecture.webp" alt="재산 보호와 상속 설계를 강연하는 차형진 변호사" width="1100" height="1375" fetchpriority="high" />
-          <figcaption><b>차형진 변호사</b>재산 보호와 상속 설계 강연 중</figcaption>
-        </figure>
-      </div>
-    </div>
-    <div class="creds">
-      <div class="wrap">
-        <div class="credrow">
-          {creds.map(([k, v, s, ic]) => <div class="cred"><Icon name={ic} /><small>{k}</small><b>{k === '기록' ? <>상속 칼럼 <i data-count="120">120</i>편 이상</> : v}</b><span>{s}</span></div>)}
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- 2 다크 인용 -->
-  <section class="film">
-    <div class="wrap">
-      <div class="filmgrid">
-        <div>
-          <div class="filmbox"><img src="/img/consult-citizen.webp" alt="공익 법률상담에서 시민과 이야기하는 차형진 변호사" width="526" height="433" loading="lazy" /></div>
-          <div class="filmsrc">공익 법률상담 현장에서</div>
-        </div>
-        <div>
-          <div class="filmq"><span class="mkq">“</span>10년을 모셨는데,<br /><em>제 몫이 형제들과 똑같다는 게 맞나요?</em><span class="mkq">”</span></div>
-          <div class="filmwho">상담에서 가장 많이 듣는 이야기입니다.</div>
-          <div class="filmcta">
-            <p>억울한 마음은 충분히 압니다. 다만 법원은 마음이 아니라 <b>기록과 논리</b>를 봅니다.</p>
-            <p>요양병원 기록, 카드 내역, 형제가 미리 받아 간 돈의 흐름까지 하나씩 찾아 법의 언어로 다시 세울 때, <em>법정상속분 너머의 내 몫</em>이 인정됩니다.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3 더 받아내는 방법 -->
-  <section id="judge">
-    <div class="wrap">
-      <div class="shead">
-        <div class="eyebrow">더 받아내는 방법</div>
-        <h2>법정상속분은<br /><em>출발선일 뿐입니다.</em></h2>
-        <p class="sub">같은 상속이라도 무엇을 찾아내고 어떻게 증명하느냐에 따라 내 몫은 크게 달라집니다. <strong>법에 적힌 비율 그대로 나누고 끝내지 않습니다.</strong></p>
-      </div>
-      <div class="cases">
-        {cases.map((c) => (
-          <article class={`case${c.no ? ' no' : ''}`}>
-            <div class="casetop">
-              <span class="cat">{c.cat}</span>
-              <div class="art"><Icon name={c.icon} /></div>
-              <div class={`stamp2${c.no ? ' no' : ''}`}><b>{c.stamp}</b><span>{c.stampSub}</span></div>
-            </div>
-            <div class="casebody">
-              <div class="cmeta"><span class="k">{c.k}</span><span class="chip">{c.chip}</span></div>
-              <h3>{c.h}</h3>
-              <div class="ba"><div class="from" set:html={c.from}></div><div class="ar">→</div><div class="to" set:html={c.to}></div></div>
-              <p class="desc">{c.desc}</p>
-            </div>
-          </article>
-        ))}
-      </div>
-      <div class="secfoot"><a class="btn btn-o" href="#consult">내 상속분 다시 계산 받아보기 →</a></div>
-      <div class="tnote">상속재산의 규모와 증거, 상속인 사이의 관계에 따라 결과는 사건마다 달라집니다. 의뢰인의 명예와 비밀을 지키기 위해 판결문과 개별 사건 결과는 이곳에 싣지 않습니다.</div>
-    </div>
-  </section>
-
-  <!-- 4 맡는 일 -->
-  <section class="tint" id="fields">
-    <div class="wrap">
-      <div class="shead">
-        <div class="eyebrow">맡는 일</div>
-        <h2 style="font-size:clamp(34px,5.6vw,62px)">상속은 두 번 찾아옵니다.</h2>
-        <div class="h2sub">떠나기 전에는 설계가,<br />떠난 뒤에는 분쟁이 문제입니다.</div>
-        <p class="sub">부모님이 아직 곁에 계신지, 이미 떠나셨는지에 따라 해야 할 일이 완전히 다릅니다. <strong>지금 계신 쪽부터 확인해 보세요.</strong></p>
-      </div>
-      <div class="kgroups">
-        <div class="kgroup pre">
-          <div class="khead">
-            <span class="ktag">떠나기 전 · 설계</span>
-            <h3>아직 떠나시기 전이라면</h3>
-            <p>유언장 한 장, 후견 설계 한 번이 몇 년짜리 분쟁을 막습니다.</p>
-          </div>
-          <div class="klist">
-            {pre.map((k) => (
-              <div class="kitem" id={k.id}>
-                <button class="kbtn" type="button" aria-expanded="false"><span class="kico"><Icon name={k.icon} /></span><span class="kt"><b>{k.b}</b><span>{k.d}</span></span><span class="kgo" aria-hidden="true">+</span></button>
-                <div class="kacc">
-                  <ul>{k.li.map((x) => <li>{x}</li>)}</ul>
-                  <div class="kchip">{k.chip[0]} <b>{k.chip[1]}</b></div>
-                  <div class="kact"><a class="klink" href={`/contact?side=예방&topic=${encodeURIComponent(k.topic)}`}>{k.name} 상담 신청 →</a><a class="kcon" href={k.page}>자세히 보기</a></div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div class="kgroup post">
-          <div class="khead">
-            <span class="ktag">떠난 뒤 · 분쟁</span>
-            <h3>이미 떠나셨다면</h3>
-            <p>상속재산분할부터 유류분, 상속등기와 세금 신고까지 끝까지 맡습니다.</p>
-          </div>
-          <div class="klist">
-            {post.map((k) => (
-              <div class="kitem" id={k.id}>
-                <button class="kbtn" type="button" aria-expanded="false"><span class="kico"><Icon name={k.icon} /></span><span class="kt"><b>{k.b}</b><span>{k.d}</span></span><span class="kgo" aria-hidden="true">+</span></button>
-                <div class="kacc">
-                  <ul>{k.li.map((x) => <li>{x}</li>)}</ul>
-                  <div class="kchip">{k.chip[0]} <b>{k.chip[1]}</b></div>
-                  <div class="kact"><a class="klink" href={`/contact?topic=${encodeURIComponent(k.topic)}`}>{k.name} 상담 신청 →</a><a class="kcon" href={k.page}>자세히 보기</a></div>
-                </div>
-              </div>
-            ))}
-          </div>
-          <div class="kfoot dl">
-            <div><small>상속포기·한정승인</small><b>3개월</b></div>
-            <div><small>상속세 신고</small><b>6개월</b></div>
-            <div><small>유류분 반환 청구</small><b>1년</b></div>
-            <p>기한이 있는 일부터 먼저 확인합니다.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <CrossBand to="re" />
-
-  <!-- 5 칼럼 -->
-  <section id="reads">
-    <div class="wrap">
-      <div class="shead mid">
-        <div class="eyebrow">먼저 읽어보세요</div>
-        <h2>섣불리 결정하지 마세요.<br /><em>글 세 개만 먼저 읽어보세요.</em></h2>
-        <p class="sub">같은 질문에 답해 온 상속 칼럼이 120편을 넘었습니다. 상담 전에 먼저 읽어보시면 <strong>내 상황에서 무엇을 준비해야 하는지</strong> 보이실 겁니다.</p>
-      </div>
-      <div class="reads">
-        {reads.map((r) => <a class="read" href={r.href}><div class="n">{r.n}</div><h3>{r.h}</h3><p>{r.p}</p><div class="go">읽어보기 →</div></a>)}
-      </div>
-      <div class="secfoot"><a class="btn btn-o" href="/columns">상속 칼럼 전체 보기 →</a></div>
-    </div>
-  </section>
-
-  <!-- 6 선언 + 기사 -->
-  <section class="tint" id="why">
-    <div class="wrap">
-      <div class="declgrid">
-        <div>
-          <div class="eyebrow">변호사 선택</div>
-          <h2 style="margin-bottom:26px">서류만 정리해 주는<br />상속 변호사,<br /><em>정말 많습니다.</em></h2>
-          <p>법원이 정한 비율대로 서면을 쓰고, 나온 심판문을 받아 드는 일. 그건 누구나 합니다.</p>
-          <p>금융기관마다 사실조회를 넣어 숨은 돈의 흐름을 쫓고, 병원 기록과 카드 내역을 한 장씩 맞춰 기여를 증명하고, 상대가 내미는 주장을 하나도 그냥 넘기지 않는 일. <strong>내 몫을 단 1원이라도 더 찾아내는 일</strong>이야말로 변호사의 역량에 달려 있습니다.</p>
-          <p>경영학을 공부한 저도 효율의 가치를 압니다. 하지만 상속은 효율적인 계산기만으로는 풀 수 없는, <strong>한 가족의 인생이 걸린 문제</strong>입니다.</p>
-          <p style="margin-top:22px"><strong>결과는 판결문 대신, 저와 나누는 대화 속에서 직접 확인해 주세요.</strong></p>
-          <div class="cta-row" style="margin-top:26px"><a class="btn btn-s" href="/inheritance-lawyer">차형진 변호사 이야기 더 보기 →</a></div>
-        </div>
-        <div>
-          <article class="news">
-            <div class="newsbar"><span class="logo">마이데일리 <i>MYDAILY</i></span><span class="sect">사회 · 법조</span></div>
-            <div class="newsbody">
-              <div class="cate">법조</div>
-              <h4 class="nhl">차형진 변호사, 서울시 표창장 수상</h4>
-              <div class="nmeta">2024.01</div>
-              <figure class="nfig">
-                <img src="/img/award-seoul.webp" alt="서울특별시장 표창장, 서울시 마을변호사 차형진, 2023년 12월 18일" width="640" height="898" loading="lazy" />
-                <figcaption>서울특별시장 표창장 · 2023.12.18</figcaption>
-              </figure>
-              <div class="nquote">“평소 서울시 공익변호사로 맡은 바 직무를 성실히 수행해 왔으며, 시민의 법률복지 향상에 기여한 공이 크므로 이에 표창합니다.”<cite>서울특별시장 표창장 중</cite></div>
-            </div>
-          </article>
-          <div class="plist">
-            <a href="https://topclass.chosun.com/news/articleView.html?idxno=36302" target="_blank" rel="noopener"><span>톱클래스</span>차형진 변호사 관련 기사 보기 →</a>
-            <a href="/press"><span>언론 · 활동</span>기록으로 남은 활동 전체 보기 →</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 7 현장 + 편지 -->
-  <section id="field">
-    <div class="wrap">
-      <div class="shead mid">
-        <div class="eyebrow">현장에서</div>
-        <div class="goal">이미 무너진 뒤 수습하는 것보다,<br /><b>무너지기 전에 곁을 지키는 일.</b></div>
-      </div>
-      <div class="a-stage">
-        <div class="a-photos">
-          <div class="a-track">
-            {shots.map(([src, alt]) => <div class="shot"><img src={src} alt={alt} width="520" height="390" loading="lazy" /></div>)}
-            {shots.map(([src]) => <div class="shot" aria-hidden="true"><img src={src} alt="" width="520" height="390" loading="lazy" /></div>)}
-          </div>
-        </div>
-        <div class="a-card">
-          <div class="gcap">상속 설계 강연, 공익 법률상담, 소셜벤처 박람회 부스에서 만난 분들입니다.</div>
-          <div class="letter">
-            <p class="em">저는 지금도 공익 법률상담과 강연 현장을 찾아다닙니다.</p>
-            <p>치매 등으로 정신이 온전치 못한 부모님 때문에 시작되는 가족 간 분쟁을 미리 막는 서비스, 전세 계약 전에 위험 요소를 걸러내는 서비스를 운영해 왔습니다.</p>
-            <p>변호사의 시각으로 조금만 미리 들여다보면 <strong>충분히 막을 수 있는 비극이 너무 많기 때문입니다.</strong></p>
-            <p class="em">이미 분쟁이 시작된 분께도 같은 마음입니다.</p>
-            <p>화가 난 의뢰인을 진정시키고, 때로는 소송보다 빠르고 확실한 합의나 협상안을 먼저 제안합니다. 대부분은 그 과정에서 소송보다 나은 결과가 나오기도 합니다.</p>
-            <p>제 수익이 줄어드는 비효율을 감내하더라도, 가장 적은 상처를 입고 평온한 일상으로 돌아갈 길을 찾는 것. <span class="hl">그것이 변호사로서 마땅히 가져야 할 양심이라고 믿습니다.</span></p>
-            <p>변호사와 의뢰인의 관계는 거래가 아니라 <strong>동행</strong>이어야 한다고 생각합니다.</p>
-            <div class="sign">법무법인 베율 부대표 변호사<b>상속 변호사 차형진</b></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 8 비용 -->
-  <section class="tint" id="fee">
-    <div class="wrap">
-      <div class="shead">
-        <div class="eyebrow">비용</div>
-        <h2>비용은 상담에서<br /><em>먼저 말씀드립니다.</em></h2>
-        <p class="sub">결과도 알기 전에 요구받는 큰 착수금 때문에 법의 도움을 포기하는 일은 없어야 한다고 생각합니다. 비용 구조를 모른 채 시작하지 않도록 <strong>첫 상담에서 총 예상 비용을 숫자로 드립니다.</strong></p>
-      </div>
-      <div class="fees">
-        <div class="fee"><div class="fico"><Icon name="calc" /></div><small>원칙 하나</small><h3>총 예상 견적을 먼저</h3><p>사건의 종류와 난이도에 따라 예상되는 총비용과 기간을 상담 자리에서 제시합니다. 숨은 비용은 없습니다.</p></div>
-        <div class="fee"><div class="fico"><Icon name="pie" /></div><small>원칙 둘</small><h3>사건에 맞는 구조로</h3><p>심판·소송은 착수금과 성공보수로 구성된 일반 수임 계약으로, 유언·후견 설계와 자문은 실제 일한 시간만큼 받는 시간제로 월 상한을 정해 진행합니다.</p></div>
-        <div class="fee"><div class="fico"><Icon name="pen" /></div><small>원칙 셋</small><h3>변호사가 직접, 정해진 건수만</h3><p>상담과 서면, 변론을 변호사가 직접 합니다. 한 사건 한 사건 집중해서 다룰 수 있는 건수만 맡습니다.</p></div>
-      </div>
-      <div class="secfoot"><a class="btn btn-o" href="/fees">비용 안내 자세히 →</a></div>
-    </div>
-  </section>
-
-  <!-- 9 FAQ -->
-  <section id="faq">
-    <div class="wrap">
-      <div class="shead mid">
-        <div class="eyebrow">자주 묻는 질문</div>
-        <h2>상담 전에 <em>궁금하신 것들</em></h2>
-      </div>
-      <div class="faq">
-        {faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><div class="ans"><p>{a}</p></div></details>)}
-      </div>
-    </div>
-  </section>
-
-  <!-- 10 상담 -->
   <section class="tint" id="consult">
     <div class="wrap">
       <div class="shead mid">
@@ -338,31 +115,524 @@ const shots = [
         <div><small>변호사 직통</small><a class="tel" href={site.phoneHref}>{site.phone}</a><span>평일 10:00–18:00 · 토 10:00–14:00</span></div>
         <div><small>이메일 (사진·서류 첨부 가능)</small><div class="mail">{site.email}</div><span>검토 후 변호사가 직접 연락드립니다</span></div>
       </div>
-      <p class="closing">이 어려운 시기에도,<br /><b>당신은 여전히 누군가에게 가장 소중한 사람임을 잊지 마세요.</b></p>
     </div>
   </section>
-
 </div>
 
-<script>
-  // 맡는 일 항목: 한 묶음에서 하나만 펼친다. 주소에 #k-… 가 있으면 그 항목을 연다.
-  const openItem = (it: Element | null) => {
-    if (!it) return;
-    const list = it.parentElement!;
-    list.querySelectorAll('.kitem.open').forEach((x) => { x.classList.remove('open'); x.querySelector('.kbtn')?.setAttribute('aria-expanded', 'false'); });
-    it.classList.add('open');
-    it.querySelector('.kbtn')?.setAttribute('aria-expanded', 'true');
+<dialog class="nx-lb" id="nxlb"><img alt="" /><p></p><button type="button" id="nxlbx">닫기</button></dialog>
+
+<script define:vars={{ cases, certs }}>
+  const $ = (s) => document.querySelector(s);
+  // 성공사례: 대표 카드 넘기기
+  let ci = 0;
+  const feat = $('#feat');
+  const showCase = () => {
+    const c = cases[ci];
+    feat.querySelector('[data-f=bx]').textContent = c.bx;
+    feat.querySelector('[data-f=t]').textContent = c.t;
+    feat.querySelector('[data-f=d]').textContent = c.d;
+    feat.querySelector('[data-f=c]').textContent = c.c;
+    feat.querySelectorAll('.dt i').forEach((d, i) => d.classList.toggle('on', i === ci));
+    document.querySelectorAll('.nx .mini button').forEach((b, i) => b.setAttribute('aria-current', String(i === ci)));
   };
-  document.querySelectorAll('.kgroups').forEach((g) => {
-    g.addEventListener('click', (e) => {
-      const b = (e.target as Element).closest('.kbtn');
-      if (!b) return;
-      const it = b.parentElement!;
-      if (it.classList.contains('open')) { it.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); } else openItem(it);
-    });
-  });
-  const byHash = () => { const h = location.hash.slice(1); if (h.startsWith('k-')) openItem(document.getElementById(h)); };
-  byHash();
-  window.addEventListener('hashchange', byHash);
+  feat.addEventListener('click', (e) => { const b = e.target.closest('[data-d]'); if (!b) return; ci = (ci + Number(b.dataset.d) + cases.length) % cases.length; showCase(); });
+  document.querySelector('.nx .mini').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (!b) return; ci = Number(b.dataset.i); showCase(); });
+  // 업무 분야 탭
+  const tabs = document.querySelectorAll('.nx .tabs button');
+  tabs.forEach((t) => t.addEventListener('click', () => {
+    tabs.forEach((x) => x.setAttribute('aria-selected', String(x === t)));
+    document.querySelectorAll('.nx [data-gp]').forEach((g) => { g.hidden = g.dataset.gp !== t.dataset.g; });
+    $('#gsel').textContent = t.firstChild.textContent;
+  }));
+  // 표창 크게 보기
+  const lb = $('#nxlb');
+  document.querySelectorAll('.nx .plq').forEach((b) => b.addEventListener('click', () => { const c = certs[b.dataset.c]; lb.querySelector('img').src = c[0]; lb.querySelector('img').alt = c[1]; lb.querySelector('p').textContent = c[2] + ' · ' + c[3]; lb.showModal(); }));
+  $('#nxlbx').addEventListener('click', () => lb.close());
+  lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
 </script>
+
+<style is:global>
+.nx{--n:#0F1A30;--bl:#1B4B8F;--br:#B39563;--br2:#8A6D3B;--ink:#141B2B;--ink2:#4A5468;--ink3:#868D9C;color:var(--ink);background:#fff;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.02em;word-break:keep-all;overflow-x:clip}
+.nx *{box-sizing:border-box;min-width:0}
+.nx h1,.nx h2,.nx h3,.nx p,.nx figure,.nx ul,.nx ol,.nx dl,.nx dd{margin:0}
+.nx ul,.nx ol{padding:0;list-style:none}
+.nx img{display:block;max-width:100%}
+.nx a{color:inherit;text-decoration:none}
+.nx .wrap{max-width:1180px;margin:0 auto;padding-inline:20px}
+.nx .pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 26px;border-radius:999px;font-weight:700;font-size:16px;border:0;cursor:pointer;white-space:nowrap}
+.nx .pill.w{background:#fff;color:var(--n)}
+.nx .pill.n{background:var(--n);color:#fff}
+.nx .plq{display:inline-flex;flex-direction:column;align-items:center;gap:10px;background:none;border:0;padding:0;cursor:zoom-in;color:inherit}
+.nx .plq .f{display:block;padding:8px;border-radius:10px;background:linear-gradient(135deg,rgba(255,255,255,.4),rgba(255,255,255,.12));border:1px solid rgba(255,255,255,.55);box-shadow:0 24px 50px -20px rgba(0,0,0,.55);transition:transform .25s}
+.nx .plq:hover .f{transform:translateY(-5px)}
+.nx .plq img{background:#fff;border-radius:2px}
+.nx .plq em{font-style:normal;font-size:13.5px;font-weight:700;line-height:1.45;text-align:center}
+.nx .plq em small{display:block;font-weight:500;opacity:.7;font-size:12px}
+.nx .nh{position:relative;color:#fff;text-align:center;overflow:hidden;background:#0A1220}
+.nx .nh>.bg{position:absolute;inset:0;background:url(img/hero-lecture.webp) center 30%/cover no-repeat;opacity:.22;filter:grayscale(.4) blur(3px);transform:scale(1.04)}
+.nx .nh>.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,18,32,.55) 0%,rgba(10,18,32,.7) 55%,#0A1220 100%)}
+.nx .nh-w{position:relative;max-width:1148px;margin:0 auto;padding:104px 20px 96px}
+.nx .nh-kick{font-size:16px;font-weight:600;color:rgba(255,255,255,.82)}
+.nx .nh h1{margin-top:18px;font-size:clamp(34px,4.6vw,58px);line-height:1.22;font-weight:800;letter-spacing:-.05em}
+.nx .nh h1 span{display:block;white-space:nowrap}
+.nx .nh-sub{margin-top:20px;font-size:clamp(16px,1.6vw,19px);color:rgba(255,255,255,.72)}
+.nx .nh-cta{margin-top:36px;min-height:56px;padding:0 30px}
+.nx .nh .certs{display:flex;justify-content:center;gap:36px;margin-top:72px}
+.nx .nh .plq{gap:14px}
+.nx .nh .plq .f{width:200px;padding:10px;border-radius:12px;backdrop-filter:blur(14px)}
+.nx .nh .plq em{font-size:14.5px;font-weight:600;color:rgba(255,255,255,.88)}
+.nx .ql{margin:64px auto 0;max-width:1000px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:20px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(16px)}
+.nx .ql a{display:flex;flex-direction:column;align-items:center;padding:24px 18px 22px}
+.nx .ql a+a{border-left:1px solid rgba(255,255,255,.12)}
+.nx .ql a:hover{background:rgba(255,255,255,.05)}
+.nx .ql strong{font-size:24px;font-weight:800;letter-spacing:-.04em;line-height:1.3}
+.nx .ql b{margin-top:4px;font-size:14px;font-weight:500;color:rgba(255,255,255,.66)}
+.nx .ql span{margin-top:10px;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.85)}
+@media(max-width:600px){.nx .nh-w{padding:64px 20px 56px}
+.nx .nh h1{font-size:min(7.4vw,40px)}
+.nx .nh .certs{gap:12px;margin-top:44px}
+.nx .nh .plq{flex:1}
+.nx .nh .plq .f{width:100%;padding:6px}
+.nx .nh .plq em{font-size:12.5px}
+.nx .ql{margin-top:32px}
+.nx .ql strong{font-size:17px}
+.nx .ql b{font-size:11.5px}
+.nx .ql span{font-size:11px}
+.nx .ql a{padding:14px 4px}
+}
+.nx .ql.cred{grid-template-columns:repeat(4,minmax(0,1fr))}
+.nx .ql.cred div{display:flex;flex-direction:column;align-items:center;padding:24px 14px 22px;text-align:center}
+.nx .ql.cred div+div{border-left:1px solid rgba(255,255,255,.12)}
+.nx .ql.cred strong{font-size:18px}
+@media(max-width:600px){.nx .ql.cred{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nx .ql.cred div:nth-child(3){border-left:0}
+.nx .ql.cred div:nth-child(n+3){border-top:1px solid rgba(255,255,255,.12)}
+.nx .ql.cred strong{font-size:14.5px}
+.nx .ql.cred div{padding:14px 6px}
+}
+.nx .nh.p{text-align:left;background:radial-gradient(70% 90% at 72% 38%,#61626E 0%,#4A4C56 45%,#262830 100%)}
+.nx .nh.p .pimg{position:absolute;bottom:0;left:auto;right:max(-60px,calc(50% - 700px));height:100%;width:auto;max-width:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 22%,#000 88%,transparent 100%),linear-gradient(180deg,#000 0,#000 70%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 22%,#000 88%,transparent 100%),linear-gradient(180deg,#000 0,#000 70%,transparent 100%);mask-composite:intersect}
+.nx .nh.p .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(24,26,33,.75) 0%,rgba(24,26,33,.35) 45%,transparent 70%),linear-gradient(0deg,rgba(20,22,28,.9) 0%,transparent 35%)}
+.nx .nh.p .nh-w{padding-top:120px}
+.nx .nh.p h1 span{white-space:nowrap}
+.nx .nh.p .nh-kick{color:#D9C29A}
+.nx .nh.p .certs{justify-content:flex-start;gap:28px;margin-top:52px}
+.nx .nh.p .plq{flex-direction:column;align-items:center;gap:14px}
+.nx .nh.p .plq .f{width:180px;height:242px;padding:9px;display:flex;align-items:center;justify-content:center}
+.nx .nh.p .plq img{max-height:100%}
+.nx .nh.p .plq em{text-align:center;font-size:14.5px}
+.nx .nh.p .ql{margin-top:72px}
+@media(max-width:960px){.nx .nh.p .pimg{left:50%;right:auto;margin-left:0;transform:translateX(-50%);top:0;bottom:auto;height:460px}
+.nx .nh.p .shade{background:linear-gradient(0deg,rgba(24,26,33,1) 0%,rgba(24,26,33,.85) 40%,rgba(24,26,33,.1) 75%)}
+.nx .nh.p .nh-w{padding-top:300px}
+}
+@media(max-width:600px){.nx .nh.p .pimg{height:380px}
+.nx .nh.p .nh-w{padding-top:250px}
+.nx .nh.p .certs{gap:10px;margin-top:36px}
+.nx .nh.p .plq{flex:1;flex-direction:column;text-align:center}
+.nx .nh.p .plq .f{width:100%}
+.nx .nh.p .plq em{text-align:center;font-size:12.5px}
+}
+.nx .nh-w{padding-bottom:72px}
+.nx .sec{padding-block:120px;background:#fff}
+.nx .sk{font-size:14px;font-weight:700;color:var(--bl)}
+.nx .sh{margin-top:12px;font-size:clamp(30px,3.6vw,44px);line-height:1.25;font-weight:800;letter-spacing:-.05em;color:var(--ink)}
+.nx .sh em{font-style:normal;color:var(--bl)}
+.nx .sp{margin-top:14px;color:var(--ink2);font-size:17px}
+.nx .shd{margin-bottom:48px}
+.nx .pill.ol{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(20,27,43,.18);min-height:46px;font-size:15px}
+.nx .card0{background:#fff;border-radius:24px;border:1px solid #E7E9EE;box-shadow:0 24px 48px -36px rgba(20,27,43,.28)}
+.nx .cs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px}
+.nx .feat{position:relative;border-radius:24px;padding:34px 32px 30px;color:#fff;background:radial-gradient(120% 80% at 80% 0%,#24406F 0%,#132442 45%,#0B1528 100%);overflow:hidden;display:flex;flex-direction:column;min-height:520px}
+.nx .feat::after{content:"相續";position:absolute;right:-18px;bottom:-30px;font-size:150px;font-weight:900;letter-spacing:-.05em;color:rgba(255,255,255,.04);pointer-events:none}
+.nx .feat .hd{display:flex;justify-content:space-between;align-items:center}
+.nx .feat .hd b{font-size:18px}
+.nx .feat .ar{display:flex;gap:8px}
+.nx .feat .ar button{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;font-size:16px}
+.nx .feat .bx{display:inline-block;margin-top:24px;padding:5px 10px;border:1px solid rgba(255,255,255,.5);font-size:13px;font-weight:700;border-radius:4px;align-self:flex-start}
+.nx .feat h3{margin-top:16px;font-size:clamp(24px,2.4vw,30px);line-height:1.35;font-weight:800;letter-spacing:-.05em}
+.nx .feat .ds{margin-top:auto;padding-top:22px;border-top:1px solid rgba(255,255,255,.18);font-size:15px;line-height:1.75;color:rgba(255,255,255,.82)}
+.nx .feat .ct{margin-top:14px;font-size:13px;color:rgba(255,255,255,.55)}
+.nx .feat .dt{display:flex;gap:6px;justify-content:center;margin-top:22px}
+.nx .feat .dt i{width:8px;height:8px;border-radius:50%;border:1px solid rgba(255,255,255,.6)}
+.nx .feat .dt i.on{background:#fff}
+.nx .mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.nx .mini button{padding:22px 22px 20px}
+.nx .mini b{font-size:17.5px;margin-top:14px}
+.nx .mini button{all:unset;cursor:pointer;box-sizing:border-box;background:linear-gradient(180deg,#fff 0%,#FAFAFB 100%);border-radius:0 0 14px 14px;border:0;border-top:3px solid var(--n);padding:26px 26px 24px;display:flex;flex-direction:column;box-shadow:0 24px 48px -36px rgba(20,27,43,.3);transition:transform .2s}
+.nx .mini button:hover{transform:translateY(-3px)}
+.nx .mini button{box-shadow:0 18px 40px -22px rgba(20,27,43,.22),0 1px 0 rgba(20,27,43,.04)}
+.nx .mini button[aria-current=true]{border-top-color:var(--bl);box-shadow:0 24px 50px -22px rgba(27,75,143,.35)}
+.nx .mini .tg{align-self:flex-start;background:var(--n);color:#fff;font-size:12.5px;font-weight:700;padding:6px 11px;border-radius:2px}
+.nx .mini b{margin-top:16px;font-size:19px;line-height:1.45;letter-spacing:-.04em}
+.nx .mini span.sum{margin-top:auto;padding-top:16px;border-top:1px solid #EEF0F3;font-size:14.5px;color:var(--ink2)}
+.nx .mini b+span.sum{margin-top:18px}
+.nx .exm{position:absolute;top:22px;right:22px;font-size:11.5px;font-weight:800;color:#9A6B12;background:#FFF3D6;padding:3px 8px;border-radius:4px}
+.nx .mini button{position:relative}
+.nx .mini .soon{border-top-color:#D5D9E0;background:#FAFBFC;cursor:default;box-shadow:none}
+.nx .mini .soon .tg{background:#C5CAD3}
+.nx .mini .soon b{color:var(--ink3)}
+.nx .split{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:48px;align-items:start}
+.nx .acc{display:grid;gap:0;padding:8px 28px}
+.nx .acc details{border-bottom:1px solid #EEF0F3}
+.nx .acc details:last-child{border-bottom:0}
+.nx .acc summary{list-style:none;cursor:pointer;padding:22px 0;display:grid;grid-template-columns:minmax(0,1fr) 32px;gap:16px;align-items:center}
+.nx .acc summary::-webkit-details-marker{display:none}
+.nx .acc .q{font-size:17.5px;font-weight:800;letter-spacing:-.04em;line-height:1.45}
+.nx .acc .q small{display:inline-block;font-size:12px;font-weight:800;color:#fff;background:#C0473A;padding:2px 8px;border-radius:4px;margin-right:8px;vertical-align:2px}
+.nx .acc .a{display:block;margin-top:8px;font-size:15px;font-weight:600;color:var(--bl)}
+.nx .acc .a::before{content:"해결";display:inline-block;font-size:12px;font-weight:800;color:#fff;background:var(--bl);padding:2px 8px;border-radius:4px;margin-right:8px;vertical-align:1px}
+.nx .acc .ic{width:32px;height:32px;border-radius:50%;border:1px solid #E1E4EA;display:grid;place-items:center;font-weight:800;color:var(--ink2);transition:transform .2s}
+.nx .acc details[open] .ic{transform:rotate(45deg);background:var(--n);border-color:var(--n);color:#fff}
+.nx .acc .body{padding:0 0 24px}
+.nx .acc ol{display:grid;gap:8px;padding:18px 20px;background:#F7F8FA;border-radius:16px;counter-reset:s}
+.nx .acc li{counter-increment:s;display:grid;grid-template-columns:24px 1fr;gap:10px;font-size:15px;color:var(--ink2)}
+.nx .acc li::before{content:counter(s);width:22px;height:22px;border-radius:50%;background:#fff;color:var(--bl);font-size:12px;font-weight:800;display:grid;place-items:center;margin-top:2px;box-shadow:inset 0 0 0 1px #E1E4EA}
+.nx .acc li b{color:var(--ink)}
+.nx .acc .ft{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:14px;font-size:14px;color:var(--ink2)}
+.nx .acc .ft strong{color:var(--bl);margin-right:6px}
+.nx .acc .ft a{font-weight:700;color:var(--bl)}
+.nx .lw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:72px;align-items:center}
+.nx .lw .pill{margin-top:30px}
+.nx .lw .tx p.d{margin-top:16px;color:var(--ink2);font-size:17px;line-height:1.85;max-width:520px}
+.nx .pcard{border-radius:24px;overflow:hidden;background:#fff;border:1px solid #E7E9EE;box-shadow:0 40px 80px -40px rgba(20,27,43,.4)}
+.nx .pcard .ph{aspect-ratio:1/1;background:linear-gradient(#F1F3F6,#E6E9EE)}
+.nx .pcard .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.nx .pcard .nm{padding:24px 26px 28px}
+.nx .pcard .nm>b{font-size:22px;letter-spacing:-.04em}
+.nx .pcard .nm>b small{font-size:13px;color:var(--bl);margin-left:8px}
+.nx .pcard dl{margin-top:14px;display:grid;grid-template-columns:36px 1fr;gap:8px 12px;font-size:14.5px;color:var(--ink2);padding-top:14px;border-top:1px solid #EEF0F3}
+.nx .pcard dt{font-size:12.5px;font-weight:800;color:var(--bl);padding-top:2px}
+.nx .pcard dd+dt{padding-top:14px;border-top:1px solid #EEF0F3}
+.nx .pcard dt+dd{}
+.nx .pcard dd.x{padding-top:14px;border-top:1px solid #EEF0F3}
+.nx .lsw{background:#FFF6DC;border-block:1px dashed rgba(90,74,30,.35)}
+.nx .lsw .wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-block:12px}
+.nx .lsw b{font-size:14px;color:#5A4A1E;margin-right:6px}
+.nx .lsw button{border:0;cursor:pointer;min-height:36px;padding:0 14px;border-radius:999px;background:#fff;font-size:13.5px;font-weight:700;color:#5A4A1E;box-shadow:inset 0 0 0 1px rgba(90,74,30,.25)}
+.nx .lsw button[aria-pressed=true]{background:#0F1A30;color:#fff;box-shadow:none}
+.nx .lv{display:none}
+.nx .lv.on{display:block}
+.nx .l1{position:relative;height:min(78vh,720px);min-height:520px;overflow:hidden;color:#fff}
+.nx .l1>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;filter:grayscale(1) contrast(1.08) brightness(.85)}
+.nx .l1 .sh1{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,14,26,.92) 0%,rgba(8,14,26,.55) 50%,rgba(8,14,26,.1) 100%),linear-gradient(0deg,rgba(8,14,26,.85),transparent 45%)}
+.nx .l1 .in{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:56px}
+.nx .l1 .kk{font-size:14px;font-weight:700;color:var(--br)}
+.nx .l1 h2{margin-top:10px;font-size:clamp(64px,9vw,120px);font-weight:900;letter-spacing:-.06em;line-height:1}
+.nx .l1 .qt{margin-top:22px;font-size:clamp(19px,2vw,24px);font-weight:600;line-height:1.55;color:rgba(255,255,255,.9)}
+.nx .l1 .row{margin-top:40px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.25)}
+.nx .l1 .row li{padding:18px 16px 0 0;font-size:14px;color:rgba(255,255,255,.7)}
+.nx .l1 .row b{display:block;font-size:24px;color:#fff;letter-spacing:-.03em}
+.nx .l2 blockquote{margin:28px auto 0;max-width:900px;text-align:center;font-size:clamp(28px,3.8vw,48px);line-height:1.4;font-weight:800;letter-spacing:-.05em}
+.nx .l2 blockquote em{font-style:normal;color:var(--bl)}
+.nx .l2 .nx{margin:28px auto 0;max-width:640px;text-align:center;color:var(--ink2);font-size:17px;line-height:1.85}
+.nx .l2 .who{display:flex;align-items:center;justify-content:center;gap:14px;margin:40px 0 28px}
+.nx .l2 .who img{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:50% 22%}
+.nx .l2 .who b{display:block;font-size:17px}
+.nx .l2 .who span{font-size:14px;color:var(--ink3)}
+.nx .l3 .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;align-items:center}
+.nx .l3 .ph{position:relative;border-radius:24px;overflow:hidden;aspect-ratio:4/5}
+.nx .l3 .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.nx .l3 .cap{position:absolute;left:16px;bottom:16px;background:rgba(255,255,255,.92);font-size:13px;font-weight:700;padding:8px 12px;border-radius:999px}
+.nx .tl3{margin-top:36px;position:relative;padding-left:28px}
+.nx .tl3::before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:2px;background:#E1E4EA}
+.nx .tl3 li{position:relative;padding-bottom:22px}
+.nx .tl3 li::before{content:"";position:absolute;left:-28px;top:7px;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid #B8BFCB}
+.nx .tl3 li.now::before{background:var(--bl);border-color:var(--bl);box-shadow:0 0 0 5px rgba(27,75,143,.15)}
+.nx .tl3 time{font-size:13px;font-weight:800;color:var(--bl)}
+.nx .tl3 b{display:block;font-size:17.5px;letter-spacing:-.03em}
+.nx .tl3 span{font-size:14.5px;color:var(--ink3)}
+.nx .l4 .mg{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);border:1px solid #E7E9EE;border-radius:28px;overflow:hidden;box-shadow:0 40px 80px -50px rgba(20,27,43,.45)}
+.nx .l4 .ph{position:relative;min-height:560px}
+.nx .l4 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.nx .l4 .mast{position:absolute;left:28px;top:24px;font-size:44px;font-weight:900;letter-spacing:.02em;color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.4)}
+.nx .l4 .tx{padding:52px 48px;display:flex;flex-direction:column;justify-content:center}
+.nx .l4 .src{font-size:13px;font-weight:700;color:var(--ink3);padding-bottom:16px;border-bottom:2px solid var(--ink);align-self:flex-start}
+.nx .l4 h2{margin-top:26px;font-size:clamp(30px,3.4vw,42px);line-height:1.3;font-weight:800;letter-spacing:-.05em}
+.nx .l4 h2 em{font-style:normal;color:var(--bl)}
+.nx .l4 .d{margin-top:18px;color:var(--ink2);font-size:16.5px;line-height:1.8}
+.nx .l4 .outs{margin-top:28px;padding:16px 18px;background:#F7F8FA;border-radius:14px}
+.nx .l4 .outs span{font-size:12.5px;font-weight:800;color:var(--bl)}
+.nx .l4 .outs p{margin-top:4px;font-size:14px;color:var(--ink2)}
+.nx .l4 .pill{margin-top:28px;align-self:flex-start}
+.nx .top5{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:40px}
+.nx .top5 .me{display:flex;align-items:center;gap:14px;padding:10px 20px 10px 10px;border:1px solid #E7E9EE;border-radius:999px}
+.nx .top5 .me img{width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:50% 22%}
+.nx .top5 .me b{display:block}
+.nx .top5 .me span{font-size:13px;color:var(--ink3)}
+.nx .w3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.nx .w3 article{padding:34px 30px;border-radius:24px;border:1px solid #E7E9EE;background:#fff;box-shadow:0 24px 48px -36px rgba(20,27,43,.3)}
+.nx .w3 article:nth-child(2){background:var(--n);color:#fff;border-color:var(--n)}
+.nx .w3 article:nth-child(2) p{color:rgba(255,255,255,.75)}
+.nx .w3 .n{font-size:14px;font-weight:800;color:var(--bl)}
+.nx .w3 article:nth-child(2) .n{color:var(--br)}
+.nx .w3 h3{margin-top:40px;font-size:26px;font-weight:800;letter-spacing:-.05em}
+.nx .w3 p{margin-top:12px;color:var(--ink2);font-size:15.5px;line-height:1.75}
+.nx .l5 .cr{margin-top:28px;text-align:center;font-size:14px;color:var(--ink3)}
+@media(max-width:960px){.nx .l3 .g,.nx .l4 .mg{grid-template-columns:minmax(0,1fr)}
+.nx .l3 .g{gap:40px}
+.nx .l4 .ph{min-height:360px}
+.nx .l4 .tx{padding:32px 24px}
+.nx .w3{grid-template-columns:minmax(0,1fr)}
+.nx .w3 h3{margin-top:20px}
+}
+@media(max-width:600px){.nx .l1 .row{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.nx .l1 .row b{font-size:20px}
+.nx .l1 .row li{padding-top:14px}
+.nx .l2 blockquote br,.nx .l1 .qt br{display:none}
+.nx .l4 .mast{font-size:30px}
+}
+.nx .pf{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);border-radius:28px;overflow:hidden;color:#fff;background:#0F1A30;box-shadow:0 50px 90px -50px rgba(20,27,43,.6);min-height:480px}
+.nx .pf .tx{position:relative;z-index:1;padding:64px 0 60px 56px;display:flex;flex-direction:column;justify-content:center}
+.nx .pf .role{font-size:14px;font-weight:700;color:#D9C29A}
+.nx .pf h2{margin-top:14px;font-size:clamp(28px,3.2vw,40px);line-height:1.35;font-weight:800;letter-spacing:-.05em}
+.nx .pf h2 em{font-style:normal;color:#9FC0F0}
+.nx .pf .d{margin-top:20px;font-size:17px;line-height:1.8;color:rgba(255,255,255,.78);max-width:460px}
+.nx .pf .cr{margin-top:18px;font-size:13.5px;color:rgba(255,255,255,.5)}
+.nx .pf .pill{margin-top:30px;align-self:flex-start}
+.nx .pf .ph{position:relative}
+.nx .pf .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.nx .pf .ph::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#0F1A30 0%,rgba(15,26,48,.4) 30%,transparent 60%)}
+@media(max-width:960px){.nx .pf{grid-template-columns:minmax(0,1fr)}
+.nx .pf .ph{order:-1;height:320px}
+.nx .pf .ph::before{background:linear-gradient(0deg,#0F1A30 0%,transparent 45%)}
+.nx .pf .tx{padding:8px 24px 34px}
+}
+@media(max-width:600px){.nx .pf h2 br{display:none}
+}
+.nx .lsw{background:#FFF6DC;border-block:1px dashed rgba(90,74,30,.35)}
+.nx .lsw .wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-block:12px}
+.nx .lsw b{font-size:14px;color:#5A4A1E;margin-right:6px}
+.nx .lsw button{border:0;cursor:pointer;min-height:36px;padding:0 14px;border-radius:999px;background:#fff;font-size:13.5px;font-weight:700;color:#5A4A1E;box-shadow:inset 0 0 0 1px rgba(90,74,30,.25)}
+.nx .lsw button[aria-pressed=true]{background:#0F1A30;color:#fff;box-shadow:none}
+.nx .lv{display:none}
+.nx .lv.on{display:block}
+.nx .role{font-size:14px;font-weight:700;color:var(--br2)}
+.nx .lv h2{margin-top:14px;font-size:clamp(28px,3.2vw,40px);line-height:1.35;font-weight:800;letter-spacing:-.05em}
+.nx .lv h2 em{font-style:normal;color:var(--bl)}
+.nx .lv .d{margin-top:20px;font-size:17px;line-height:1.8;color:var(--ink2);max-width:480px}
+.nx .lv .cr{margin-top:18px;font-size:13.5px;color:var(--ink3)}
+.nx .lv .pill{margin-top:30px}
+.nx .pf .role,.nx .r2 .role{color:#D9C29A}
+.nx .pf h2 em,.nx .r2 h2 em{color:#9FC0F0}
+.nx .pf .d,.nx .r2 .d{color:rgba(255,255,255,.8)}
+.nx .pf .cr,.nx .r2 .cr{color:rgba(255,255,255,.55)}
+.nx .r2{position:relative;min-height:620px;color:#fff;overflow:hidden;display:flex;align-items:center}
+.nx .r2>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nx .r2 .ov{position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,18,32,.94) 0%,rgba(10,18,32,.75) 45%,rgba(10,18,32,.25) 100%)}
+.nx .r2 .in{position:relative;padding-block:100px}
+.nx .r3 .wrap{position:relative}
+.nx .r3 .ph{position:relative;margin-left:22%;border-radius:28px;overflow:hidden;aspect-ratio:16/9}
+.nx .r3 .ph img{width:100%;height:100%;object-fit:cover}
+.nx .r3 .tag{position:absolute;right:20px;bottom:20px;background:rgba(255,255,255,.92);font-size:13px;font-weight:700;padding:8px 14px;border-radius:999px}
+.nx .r3 .box{position:absolute;left:20px;top:50%;transform:translateY(-50%);width:min(520px,52%);background:#fff;border-radius:28px;padding:44px 44px 40px;box-shadow:0 50px 90px -40px rgba(20,27,43,.45)}
+.nx .r4 .g{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:64px;align-items:center}
+.nx .col{display:grid;grid-template-columns:1.3fr 1fr;grid-template-rows:200px 200px 160px;gap:12px}
+.nx .col figure{border-radius:18px;overflow:hidden}
+.nx .col img{width:100%;height:100%;object-fit:cover}
+.nx .col .c1{grid-row:span 2}
+.nx .col .c4{grid-column:span 2}
+.nx .col .c2 img{object-position:30% 50%}
+.nx .r5 .top{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
+.nx .r5 .top .pill{margin-top:0}
+.nx .strip{margin-top:48px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.nx .strip .tr{display:flex;gap:16px;width:max-content;animation:mq 40s linear infinite}
+.nx .strip:hover .tr{animation-play-state:paused}
+.nx .strip figure{position:relative;width:360px;height:260px;border-radius:20px;overflow:hidden;flex:none}
+.nx .strip img{width:100%;height:100%;object-fit:cover}
+.nx .strip figcaption{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.92);font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px}
+@keyframes mq{to{transform:translateX(calc(-50% - 8px))}}
+@media(prefers-reduced-motion:reduce){.nx .strip .tr{animation:none}
+.nx .strip{overflow-x:auto}
+}
+.nx .cr5{margin-top:28px;text-align:center;font-size:14px;color:var(--ink3)}
+@media(max-width:960px){.nx .r3 .ph{margin-left:0}
+.nx .r3 .box{position:relative;transform:none;left:auto;top:auto;width:auto;margin:-60px 16px 0;padding:28px 24px}
+.nx .r4 .g{grid-template-columns:minmax(0,1fr);gap:36px}
+.nx .col{grid-template-rows:150px 150px 120px}
+.nx .r2 .ov{background:rgba(10,18,32,.82)}
+.nx .strip figure{width:260px;height:190px}
+}
+@media(max-width:600px){.nx .lv h2 br{display:none}
+}
+.nx .k1 .g,.nx .k4 .g,.nx .k5 .g{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:64px;align-items:center}
+.nx .pol{position:relative;height:560px}
+.nx .pol figure{position:absolute;margin:0;background:#fff;padding:12px 12px 44px;box-shadow:0 30px 60px -30px rgba(20,27,43,.45);border-radius:6px}
+.nx .pol img{width:100%;height:100%;object-fit:cover;border-radius:2px}
+.nx .pol figcaption{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:14px;font-weight:700;color:var(--ink2)}
+.nx .pol .p1{width:62%;height:330px;left:4%;top:0;transform:rotate(-3deg);z-index:2}
+.nx .pol .p2{width:46%;height:260px;right:0;top:40px;transform:rotate(4deg);z-index:1}
+.nx .pol .p3{width:44%;height:250px;left:0;bottom:0;transform:rotate(2deg);z-index:3}
+.nx .pol .p4{width:50%;height:270px;right:4%;bottom:10px;transform:rotate(-2deg);z-index:4}
+.nx .bento2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:240px 240px;gap:14px}
+.nx .bento2 figure{border-radius:22px;overflow:hidden}
+.nx .bento2 img{width:100%;height:100%;object-fit:cover}
+.nx .bento2 .t{grid-column:span 2;grid-row:span 2;background:var(--n);color:#fff;border-radius:22px;padding:44px 40px;display:flex;flex-direction:column;justify-content:center}
+.nx .bento2 .t h2 em{color:#9FC0F0}
+.nx .bento2 .t .d{color:rgba(255,255,255,.8)}
+.nx .role.lt{color:#D9C29A}
+.nx .bento2 .b1,.nx .bento2 .b4,.nx .bento2 .b5{grid-column:span 2}
+.nx .bento2{grid-template-rows:240px 240px 220px}
+.nx .bento2 .t .pill{align-self:flex-start}
+.nx .cr.c{text-align:center;margin-top:24px}
+.nx .hd3{text-align:center;margin-bottom:48px}
+.nx .story{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;counter-reset:none;margin-bottom:40px}
+.nx .story li{position:relative}
+.nx .story figure{border-radius:22px;overflow:hidden;aspect-ratio:4/3.4}
+.nx .story img{width:100%;height:100%;object-fit:cover}
+.nx .story .n{display:block;margin-top:20px;font-size:14px;font-weight:800;color:var(--bl)}
+.nx .story b{display:block;margin-top:4px;font-size:22px;letter-spacing:-.04em}
+.nx .story p{margin-top:8px;color:var(--ink2);font-size:15.5px;line-height:1.75}
+.nx .story li:not(:last-child)::after{content:"→";position:absolute;right:-20px;top:calc(50% - 90px);font-size:20px;font-weight:800;color:var(--br2)}
+.nx .stack{position:relative;height:540px}
+.nx .stack figure{position:absolute;margin:0;border-radius:24px;overflow:hidden;box-shadow:0 40px 70px -35px rgba(20,27,43,.5);border:6px solid #fff}
+.nx .stack img{width:100%;height:100%;object-fit:cover}
+.nx .stack .s1{left:0;top:0;width:78%;height:360px}
+.nx .stack .s2{right:0;bottom:40px;width:52%;height:260px}
+.nx .stack .s3{left:8%;bottom:0;width:34%;height:180px}
+.nx .stack .chip{position:absolute;background:var(--n);color:#fff;font-size:13.5px;font-weight:700;padding:9px 14px;border-radius:999px;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
+.nx .stack .c1{left:24px;top:24px}
+.nx .stack .c2{right:24px;bottom:16px}
+.nx .k5 .g{align-items:start}
+.nx .stick{position:sticky;top:120px}
+.nx .mas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;height:600px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(180deg,transparent,#000 8%,#000 92%,transparent)}
+.nx .mas>div{display:grid;gap:14px;align-content:start}
+.nx .mas .m2{margin-top:80px}
+.nx .mas figure{border-radius:20px;overflow:hidden;height:250px}
+.nx .mas img{width:100%;height:100%;object-fit:cover}
+@media(max-width:960px){.nx .k1 .g,.nx .k4 .g,.nx .k5 .g{grid-template-columns:minmax(0,1fr);gap:36px}
+.nx .pol{height:440px}
+.nx .pol .p1{height:240px}
+.nx .pol .p2{height:190px}
+.nx .pol .p3{height:180px}
+.nx .pol .p4{height:190px}
+.nx .bento2{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 160px 160px 160px}
+.nx .bento2 .t{grid-row:auto;padding:30px 24px}
+.nx .story{grid-template-columns:minmax(0,1fr);gap:36px}
+.nx .story li::after{display:none}
+.nx .stack{height:420px}
+.nx .stack .s1{height:260px}
+.nx .stack .s2{height:190px}
+.nx .stack .s3{height:140px}
+.nx .stick{position:static}
+.nx .mas{height:460px}
+.nx .mas figure{height:190px}
+}
+.nx .tabs{display:grid;margin-top:32px;border-left:1px solid #E1E4EA}
+.nx .tabs button{border:0;background:none;cursor:pointer;text-align:left;padding:15px 18px;font-size:16px;font-weight:700;color:var(--ink2);display:flex;justify-content:space-between;border-bottom:1px solid #E1E4EA}
+.nx .tabs button[aria-selected=true]{background:var(--n);color:#fff;border-radius:10px;border-bottom-color:transparent;margin-left:-1px;box-shadow:0 12px 24px -12px rgba(15,26,48,.6)}
+.nx .board{padding:24px}
+.nx .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nx .grid2 a{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 18px;border-radius:12px;border:1px solid #E7E9EE;font-weight:700;font-size:15.5px;background:#fff}
+.nx .grid2 a i{font-style:normal;color:var(--bl)}
+.nx .grid2 a:hover{border-color:var(--bl)}
+.nx .grid2 a span span{display:block;font-size:13px;font-weight:500;color:var(--ink3);margin-top:2px}
+.nx .board .bt{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:16px;border-top:1px solid #EEF0F3;font-size:14px;color:var(--ink3)}
+.nx .board .bt a{font-weight:700;color:var(--bl);padding:9px 14px;border-radius:10px;box-shadow:inset 0 0 0 1px var(--bl)}
+.nx .grid2 .due{font-style:normal;display:inline-block;margin-left:8px;font-size:11.5px;font-weight:800;color:#B4513F;background:#FCEDEA;padding:2px 7px;border-radius:4px;vertical-align:2px}
+.nx .board .bt .lg{font-size:12.5px}
+.nx .list{padding:6px 28px}
+.nx .list a{display:grid;grid-template-columns:84px 1fr auto 20px;gap:16px;align-items:center;padding:22px 0;border-bottom:1px solid #EEF0F3}
+.nx .list a:last-child{border-bottom:0}
+.nx .list em{font-style:normal;font-size:13px;font-weight:800;color:var(--bl)}
+.nx .list b{font-size:16px;line-height:1.5}
+.nx .list a:hover b{color:var(--bl)}
+.nx .list time{font-size:13px;color:var(--ink3)}
+.nx .list i{font-style:normal;color:#C5CAD3}
+.nx .k1 .g,.nx .k4 .g,.nx .k5 .g{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:64px;align-items:center}
+.nx .pol{position:relative;height:560px}
+.nx .pol figure{position:absolute;margin:0;background:#fff;padding:12px 12px 44px;box-shadow:0 30px 60px -30px rgba(20,27,43,.45);border-radius:6px}
+.nx .pol img{width:100%;height:100%;object-fit:cover;border-radius:2px}
+.nx .pol figcaption{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:14px;font-weight:700;color:var(--ink2)}
+.nx .pol .p1{width:62%;height:330px;left:4%;top:0;transform:rotate(-3deg);z-index:2}
+.nx .pol .p2{width:46%;height:260px;right:0;top:40px;transform:rotate(4deg);z-index:1}
+.nx .pol .p3{width:44%;height:250px;left:0;bottom:0;transform:rotate(2deg);z-index:3}
+.nx .pol .p4{width:50%;height:270px;right:4%;bottom:10px;transform:rotate(-2deg);z-index:4}
+.nx .bento2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:240px 240px;gap:14px}
+.nx .bento2 figure{border-radius:22px;overflow:hidden}
+.nx .bento2 img{width:100%;height:100%;object-fit:cover}
+.nx .bento2 .t{grid-column:span 2;grid-row:span 2;background:var(--n);color:#fff;border-radius:22px;padding:44px 40px;display:flex;flex-direction:column;justify-content:center}
+.nx .bento2 .t h2 em{color:#9FC0F0}
+.nx .bento2 .t .d{color:rgba(255,255,255,.8)}
+.nx .role.lt{color:#D9C29A}
+.nx .bento2 .b1,.nx .bento2 .b4,.nx .bento2 .b5{grid-column:span 2}
+.nx .bento2{grid-template-rows:240px 240px 220px}
+.nx .bento2 .t .pill{align-self:flex-start}
+.nx .cr.c{text-align:center;margin-top:24px}
+.nx .hd3{text-align:center;margin-bottom:48px}
+.nx .story{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;counter-reset:none;margin-bottom:40px}
+.nx .story li{position:relative}
+.nx .story figure{border-radius:22px;overflow:hidden;aspect-ratio:4/3.4}
+.nx .story img{width:100%;height:100%;object-fit:cover}
+.nx .story .n{display:block;margin-top:20px;font-size:14px;font-weight:800;color:var(--bl)}
+.nx .story b{display:block;margin-top:4px;font-size:22px;letter-spacing:-.04em}
+.nx .story p{margin-top:8px;color:var(--ink2);font-size:15.5px;line-height:1.75}
+.nx .story li:not(:last-child)::after{content:"→";position:absolute;right:-20px;top:calc(50% - 90px);font-size:20px;font-weight:800;color:var(--br2)}
+.nx .stack{position:relative;height:540px}
+.nx .stack figure{position:absolute;margin:0;border-radius:24px;overflow:hidden;box-shadow:0 40px 70px -35px rgba(20,27,43,.5);border:6px solid #fff}
+.nx .stack img{width:100%;height:100%;object-fit:cover}
+.nx .stack .s1{left:0;top:0;width:78%;height:360px}
+.nx .stack .s2{right:0;bottom:40px;width:52%;height:260px}
+.nx .stack .s3{left:8%;bottom:0;width:34%;height:180px}
+.nx .stack .chip{position:absolute;background:var(--n);color:#fff;font-size:13.5px;font-weight:700;padding:9px 14px;border-radius:999px;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
+.nx .stack .c1{left:24px;top:24px}
+.nx .stack .c2{right:24px;bottom:16px}
+.nx .k5 .g{align-items:start}
+.nx .stick{position:sticky;top:120px}
+.nx .mas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;height:600px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(180deg,transparent,#000 8%,#000 92%,transparent)}
+.nx .mas>div{display:grid;gap:14px;align-content:start}
+.nx .mas .m2{margin-top:80px}
+.nx .mas figure{border-radius:20px;overflow:hidden;height:250px}
+.nx .mas img{width:100%;height:100%;object-fit:cover}
+@media(max-width:960px){.nx .k1 .g,.nx .k4 .g,.nx .k5 .g{grid-template-columns:minmax(0,1fr);gap:36px}
+.nx .pol{height:440px}
+.nx .pol .p1{height:240px}
+.nx .pol .p2{height:190px}
+.nx .pol .p3{height:180px}
+.nx .pol .p4{height:190px}
+.nx .bento2{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 160px 160px 160px}
+.nx .bento2 .t{grid-row:auto;padding:30px 24px}
+.nx .story{grid-template-columns:minmax(0,1fr);gap:36px}
+.nx .story li::after{display:none}
+.nx .stack{height:420px}
+.nx .stack .s1{height:260px}
+.nx .stack .s2{height:190px}
+.nx .stack .s3{height:140px}
+.nx .stick{position:static}
+.nx .mas{height:460px}
+.nx .mas figure{height:190px}
+}
+.nx .lv h2{margin-top:14px;font-size:clamp(28px,3.2vw,40px);line-height:1.35;font-weight:800;letter-spacing:-.05em}
+.nx .lv h2 em{font-style:normal;color:var(--bl)}
+.nx .lv .d{margin-top:20px;font-size:17px;line-height:1.8;color:var(--ink2);max-width:480px}
+.nx .lv .cr{margin-top:18px;font-size:13.5px;color:var(--ink3)}
+.nx .lv .pill{margin-top:30px}
+.nx .role{font-size:14px;font-weight:700;color:var(--br2)}
+.nx .grid2 .due{font-style:normal;display:inline-block;margin-left:8px;font-size:11.5px;font-weight:800;color:#B4513F;background:#FCEDEA;padding:2px 7px;border-radius:4px;vertical-align:2px}
+.nx .list .new{display:inline-block;margin-left:8px;font-size:11px;font-weight:900;letter-spacing:.02em;color:#fff;background:#D9483B;padding:2px 6px;border-radius:4px;vertical-align:2px}
+.nx .cnote{margin-top:18px;font-size:13px;color:var(--ink3)}
+@media(max-width:960px){.nx .cs,.nx .split{grid-template-columns:minmax(0,1fr)}
+.nx .feat{min-height:440px}
+}
+@media(max-width:600px){.nx .feat{padding:28px 22px 24px}
+.nx .mini{grid-template-columns:minmax(0,1fr)}
+.nx .tabs{display:flex;overflow-x:auto;border-left:0;gap:6px;margin-top:22px}
+.nx .tabs button{flex:none;border:1px solid #E1E4EA;border-radius:999px;padding:10px 16px;font-size:14.5px}
+.nx .tabs button span{display:none}
+.nx .tabs button[aria-selected=true]{margin-left:0}
+.nx .grid2{grid-template-columns:minmax(0,1fr)}
+.nx .board{padding:16px}
+.nx .list{padding:4px 18px}
+.nx .list a{grid-template-columns:1fr;gap:4px}
+.nx .list i{display:none}
+}
+
+.nx .mini span.sum strong{color:var(--ink)}
+.nx .grid2[hidden]{display:none}
+.nx-lb{border:0;padding:0;background:transparent;max-width:min(92vw,560px)}
+.nx-lb::backdrop{background:rgba(5,8,14,.88)}
+.nx-lb img{width:100%;max-height:82vh;object-fit:contain;background:#fff}
+.nx-lb p{color:#fff;font-size:14px;font-weight:600;padding-top:10px;text-align:center}
+.nx-lb button{position:absolute;top:8px;right:8px;background:#0A1220;color:#fff;border:0;font-size:13px;font-weight:700;padding:8px 12px;border-radius:999px;cursor:pointer}
+</style>
 </Base>

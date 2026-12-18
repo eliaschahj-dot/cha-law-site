@@ -137,6 +137,15 @@ app.post('/api/contact', async (req, res) => {
         console.error(`[contact] resend ${r.status}: ${body.slice(0, 400)}`);
         return res.status(502).json({ ok: false, error: `mail failed (${r.status})` });
       }
+      // 사본: 홈페이지 관리(시쓰네 마케팅)에도 같은 내용을 보낸다. 실패해도 상담 접수에는 영향 없음 (2026.12.18). CONTACT_COPY_TO='' 로 끈다.
+      const copyTo = process.env.CONTACT_COPY_TO ?? 'kimchulk94@gmail.com';
+      if (copyTo) {
+        fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ from: process.env.CONTACT_FROM || 'onboarding@resend.dev', to: copyTo.split(',').map((x) => x.trim()).filter(Boolean), subject: `[홈페이지 상담·사본] ${name} · ${label}`, text }),
+        }).then((c) => { if (!c.ok) c.text().then((b) => console.error(`[contact] copy ${c.status}: ${b.slice(0, 200)}`)); }).catch((e) => console.error('[contact] copy error:', e?.message || e));
+      }
     } catch (e) {
       console.error('[contact] resend request error:', e?.message || e);
       return res.status(502).json({ ok: false, error: 'mail failed (network)' });

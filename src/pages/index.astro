@@ -13,10 +13,10 @@ const certs = [
   ['/img/kisti.webp', 'KISTI 패밀리기업 지정서', 'KISTI 패밀리기업 지정', '2024 · 리걸테크 기업 온전'],
 ];
 
-// 성공사례: 실제 사건만 올립니다. (지어낸 예시는 변호사 광고 규정 위반)
+// 성공사례: 실제 상속 관련 사건만 올립니다. (지어낸 예시는 변호사 광고 규정 위반)
+// 사례가 1건이면 오른쪽에 문제·해결·결과 3칸, 2건 이상이면 작은 카드 목록으로 바뀝니다.
 const cases = [
-  { tg: '성년후견 개시', bx: '딸 단독 후견인 선임', t: '뇌출혈로 쓰러진 아버지, 병원비 한 푼을 찾을 수 없던 가족', p: '예금·보험이 모두 본인 명의라 병원비를 찾을 수 없었음', r: '딸 단독 후견인 선임', d: '수임 2일 만에(발병 9일 만에) 청구서를 냈고, 법원 보정 6개 항목에 세 차례 자료를 보냈습니다. 청구한 대로 딸이 단독 후견인이 되어 예금·보험·통신 업무를 처리할 수 있게 되었습니다.', c: '성년후견 · 접수부터 153일' },
-  { tg: '미수금 회수', bx: '1심 전부 승소', t: '“검수 완료”라 해 놓고 중도금 1,188만 원을 주지 않은 발주사', p: '검수 완료 확인 후 중도금 네 차례 약속, 수개월 미지급', r: '청구액 전액 + 연 12% 지연손해금', d: '계약서 검수간주 조항과 지급 약속을 근거로 내용증명 뒤 소송을 냈습니다. 카카오톡·피그마 기록을 증거 6종으로 재구성해 상대 법무법인의 반박을 모두 막고, 감정 없이 전부 승소했습니다.', c: '기업법무 · 서울동부지방법원 · 2026.09.30 선고' },
+  { tg: '성년후견 개시', bx: '딸 단독 후견인 선임', steps: [['문제', '50대 가장이 근무 중 뇌출혈로 쓰러져 의식이 없는 상태. 예금과 보험이 모두 본인 명의라 병원비가 매일 쌓여도 한 푼도 찾을 수 없었고, 휴대폰도 잠겨 재산 파악조차 어려웠습니다.'], ['해결', '수임 2일 만에(발병 9일 만에) 성년후견 개시 청구서를 접수했습니다. 법원이 요구한 보정 6개 항목에 진단서·진료기록, 생활 사진, 배우자 동의서, 재산목록을 세 차례에 걸쳐 냈습니다.'], ['결과', '심문 1회 뒤 2일 만에 인용. 청구한 대로 딸이 단독 성년후견인으로 선임되고, 법원 허가사항 5가지를 빼고 법정대리권을 제한 없이 받아 예금·보험·통신 업무를 처리할 수 있게 되었습니다.']], t: '뇌출혈로 쓰러진 아버지, 병원비 한 푼을 찾을 수 없던 가족', p: '예금·보험이 모두 본인 명의라 병원비를 찾을 수 없었음', r: '딸 단독 후견인 선임', d: '수임 2일 만에(발병 9일 만에) 청구서를 냈고, 법원 보정 6개 항목에 세 차례 자료를 보냈습니다. 청구한 대로 딸이 단독 후견인이 되어 예금·보험·통신 업무를 처리할 수 있게 되었습니다.', c: '성년후견 · 접수부터 153일' },
 ];
 
 const groups: [string, [string, string, string, string?][]][] = [
@@ -58,13 +58,19 @@ const tagOf = (t: string) => (/유류분/.test(t) ? '유류분' : /포기|한정
   <div class="shd"><p class="sk">차형진 변호사</p><h2 class="sh">상속 변호사 <em>성공사례</em></h2><p class="sp">첫 상담부터 결과까지, 의뢰인과 같이 만든 결과입니다. 의뢰인을 알아볼 수 없도록 이름과 지역은 적지 않았습니다.</p></div>
   <div class="cs">
     <article class="feat" id="feat" aria-live="polite">
-      <div class="hd"><b>대표 사례</b><div class="ar"><button type="button" data-d="-1" aria-label="이전 사례">‹</button><button type="button" data-d="1" aria-label="다음 사례">›</button></div></div>
+      <div class="hd"><b>대표 사례</b><div class="ar" hidden={cases.length < 2}><button type="button" data-d="-1" aria-label="이전 사례">‹</button><button type="button" data-d="1" aria-label="다음 사례">›</button></div></div>
       <span class="bx" data-f="bx">{cases[0].bx}</span><h3 data-f="t">{cases[0].t}</h3><p class="ds" data-f="d">{cases[0].d}</p><p class="ct" data-f="c">{cases[0].c}</p>
-      <div class="dt">{cases.map((_, i) => <i class={i === 0 ? 'on' : ''}></i>)}</div>
+      <div class="dt" hidden={cases.length < 2}>{cases.map((_, i) => <i class={i === 0 ? 'on' : ''}></i>)}</div>
     </article>
-    <div class="mini">
-      {cases.map((x, i) => <button type="button" data-i={i} aria-current={i === 0 ? 'true' : 'false'}><span class="tg">{x.tg}</span><b>{x.t}</b><span class="sum">{x.p} → <strong>{x.r}</strong></span></button>)}
-    </div>
+    {cases.length > 1 ? (
+      <div class="mini">
+        {cases.map((x, i) => <button type="button" data-i={i} aria-current={i === 0 ? 'true' : 'false'}><span class="tg">{x.tg}</span><b>{x.t}</b><span class="sum">{x.p} → <strong>{x.r}</strong></span></button>)}
+      </div>
+    ) : (
+      <ol class="steps1">
+        {cases[0].steps.map(([k, v]) => <li><span class={`tg k-${k}`}>{k}</span><p>{v}</p></li>)}
+      </ol>
+    )}
   </div>
   <p class="cnote">사례마다 사실관계가 달라 결과도 달라질 수 있습니다.</p>
 </div></section>
@@ -136,7 +142,7 @@ const tagOf = (t: string) => (/유류분/.test(t) ? '유류분' : /포기|한정
     document.querySelectorAll('.nx .mini button').forEach((b, i) => b.setAttribute('aria-current', String(i === ci)));
   };
   feat.addEventListener('click', (e) => { const b = e.target.closest('[data-d]'); if (!b) return; ci = (ci + Number(b.dataset.d) + cases.length) % cases.length; showCase(); });
-  document.querySelector('.nx .mini').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (!b) return; ci = Number(b.dataset.i); showCase(); });
+  document.querySelector('.nx .mini')?.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (!b) return; ci = Number(b.dataset.i); showCase(); });
   // 업무 분야 탭
   const tabs = document.querySelectorAll('.nx .tabs button');
   tabs.forEach((t) => t.addEventListener('click', () => {
@@ -627,6 +633,14 @@ const tagOf = (t: string) => (/유류분/.test(t) ? '유류분' : /포기|한정
 .nx .list i{display:none}
 }
 
+.nx .feat [hidden]{display:none}
+.nx .steps1{display:grid;gap:16px}
+.nx .steps1 li{background:linear-gradient(180deg,#fff 0%,#FAFAFB 100%);border-top:3px solid var(--n);border-radius:0 0 14px 14px;padding:24px 26px;box-shadow:0 18px 40px -22px rgba(20,27,43,.22);display:grid;grid-template-columns:64px 1fr;gap:16px;align-items:start}
+.nx .steps1 .tg{justify-self:start;background:var(--n);color:#fff;font-size:12.5px;font-weight:700;padding:6px 11px;border-radius:2px}
+.nx .steps1 .k-문제{background:#B4513F}.nx .steps1 .k-해결{background:var(--bl)}
+.nx .steps1 li:last-child{border-top-color:var(--bl)}
+.nx .steps1 p{font-size:15.5px;line-height:1.75;color:var(--ink2)}
+@media(max-width:600px){.nx .steps1 li{grid-template-columns:1fr;gap:10px;padding:20px}}
 .nx .mini span.sum strong{color:var(--ink)}
 .nx .grid2[hidden]{display:none}
 .nx-lb{border:0;padding:0;background:transparent;max-width:min(92vw,560px)}

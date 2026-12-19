@@ -155,6 +155,19 @@ const tagOf = (t: string) => (/유류분/.test(t) ? '유류분' : /포기|한정
   document.querySelectorAll('.nx .plq').forEach((b) => b.addEventListener('click', () => { const c = certs[b.dataset.c]; lb.querySelector('img').src = c[0]; lb.querySelector('img').alt = c[1]; lb.querySelector('p').textContent = c[2] + ' · ' + c[3]; lb.showModal(); }));
   $('#nxlbx').addEventListener('click', () => lb.close());
   lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
+  // 섹션 페이드인: 사이트 공통 등장 효과(.rv → .in)에 홈 전용 블록을 더한다
+  if (document.documentElement.classList.contains('anim') && 'IntersectionObserver' in window) {
+    const els = Array.from(document.querySelectorAll('.nx .shd, .nx .feat, .nx .mini > *, .nx .steps1 > li, .nx .cnote, .nx .k5 .tx, .nx .mas figure, .nx .split > div:first-child, .nx .board')).filter((el) => !el.classList.contains('rv'));
+    const show = (el) => { el.classList.add('in'); setTimeout(() => el.classList.add('settled'), 1400); };
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { show(e.target); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+    els.forEach((el) => {
+      const i = Array.from(el.parentElement?.children ?? []).indexOf(el);
+      el.style.transitionDelay = `${(i % 5) * 90}ms`;
+      el.classList.add('rv');
+      io.observe(el);
+    });
+    setTimeout(() => els.forEach((el) => { if (el.getBoundingClientRect().top < innerHeight) show(el); }), 2500);
+  }
 </script>
 
 <style is:global>
@@ -633,6 +646,20 @@ const tagOf = (t: string) => (/유류분/.test(t) ? '유류분' : /포기|한정
 .nx .list i{display:none}
 }
 
+/* 히어로 첫 등장: 글 → 버튼 → 상장 두 장 → 이력 띠 순서로 떠오름 */
+@keyframes nxUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes nxFade{from{opacity:0}to{opacity:1}}
+@keyframes nxCert{0%{opacity:0;transform:translateY(46px) scale(.9) rotate(-3deg)}70%{opacity:1;transform:translateY(-6px) scale(1.02) rotate(.5deg)}100%{opacity:1;transform:none}}
+.nx .nh .pimg{animation:nxFade 1.4s ease .1s both}
+.nx .nh .nh-kick{animation:nxUp .8s cubic-bezier(.2,.7,.2,1) .15s both}
+.nx .nh h1{animation:nxUp .9s cubic-bezier(.2,.7,.2,1) .3s both}
+.nx .nh .nh-sub{animation:nxUp .8s cubic-bezier(.2,.7,.2,1) .5s both}
+.nx .nh .nh-cta{animation:nxUp .8s cubic-bezier(.2,.7,.2,1) .65s both}
+.nx .nh .plq{animation:nxCert 1.1s cubic-bezier(.2,.7,.2,1) both}
+.nx .nh .plq:nth-child(1){animation-delay:.9s}
+.nx .nh .plq:nth-child(2){animation-delay:1.1s}
+.nx .nh .ql{animation:nxUp .9s cubic-bezier(.2,.7,.2,1) 1.35s both}
+@media (prefers-reduced-motion: reduce){.nx .nh .pimg,.nx .nh .nh-kick,.nx .nh h1,.nx .nh .nh-sub,.nx .nh .nh-cta,.nx .nh .plq,.nx .nh .ql{animation:none}}
 .nx .feat [hidden]{display:none}
 .nx .steps1{display:grid;gap:16px}
 .nx .steps1 li{background:linear-gradient(180deg,#fff 0%,#FAFAFB 100%);border-top:3px solid var(--n);border-radius:0 0 14px 14px;padding:24px 26px;box-shadow:0 18px 40px -22px rgba(20,27,43,.22);display:grid;grid-template-columns:64px 1fr;gap:16px;align-items:start}

@@ -121,7 +121,12 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
       </a>
       <button class="mtog" type="button" aria-expanded="false" aria-controls="mmenu" aria-label="메뉴 열기"><span></span><span></span><span></span></button>
       <div class="menu" id="mmenu">
-        {nav.map((n, i) => <a href={n.href} style={`--i:${i}`} class={isCurrent(n.href) ? 'cur' : undefined} aria-current={isCurrent(n.href) ? 'page' : undefined}>{n.label}</a>)}
+        {nav.map((n, i) => n.children ? (
+          <div class="dd" style={`--i:${i}`}>
+            <button type="button" class={`ddt${n.children.some((c) => isCurrent(c.href)) ? ' cur' : ''}`} aria-expanded="false">{n.label}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+            <div class="ddm">{n.children.map((c) => <a href={c.href} class={isCurrent(c.href) ? 'cur' : undefined} aria-current={isCurrent(c.href) ? 'page' : undefined}>{c.label}</a>)}</div>
+          </div>
+        ) : <a href={n.href} style={`--i:${i}`} class={isCurrent(n.href!) ? 'cur' : undefined} aria-current={isCurrent(n.href!) ? 'page' : undefined}>{n.label}</a>)}
         <a class="on" href={v.contact} style={`--i:${nav.length}`}>상담 예약</a>
       </div>
       <a class="navtel" href={site.phoneHref}>{site.phone}</a>
@@ -140,7 +145,7 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
     <div class="wrap">
       <div class="fbar"></div>
       <div class="fmenu">
-        {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+        {nav.flatMap((n) => n.children ?? [n as { href: string; label: string }]).map((n) => <a href={n.href}>{n.label}</a>)}
         <a href={v.contact}>상담 예약</a>
         {footerNav.map((n) => <a href={n.href}>{n.label}</a>)}
         <a href={v.other.href} style="font-weight:800">{v.other.label} →</a>
@@ -177,6 +182,19 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
         document.addEventListener('click', (e) => { if (nav.classList.contains('open') && !nav.contains(e.target as Node)) set(false); });
       }
+      // 묶음 메뉴(업무 분야): 누르면 열고 닫음. PC에서는 마우스를 올려도 열린다
+      const dds = Array.from(document.querySelectorAll('.nav .dd'));
+      dds.forEach((dd) => {
+        const b = dd.querySelector('.ddt');
+        b?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const open = !dd.classList.contains('open');
+          dds.forEach((x) => { x.classList.remove('open'); x.querySelector('.ddt')?.setAttribute('aria-expanded', 'false'); });
+          dd.classList.toggle('open', open); b.setAttribute('aria-expanded', String(open));
+        });
+      });
+      document.addEventListener('click', (e) => { dds.forEach((dd) => { if (!dd.contains(e.target as Node)) { dd.classList.remove('open'); dd.querySelector('.ddt')?.setAttribute('aria-expanded', 'false'); } }); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') dds.forEach((dd) => dd.classList.remove('open')); });
     }
   </script>
   <script>

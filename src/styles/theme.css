@@ -1,6 +1,6 @@
 /* ------------------------------------------------------------------
    테마(2026.10.20): 글은 그대로 두고 생김새만 입힌다.
-   - 서체: 제목 Noto Serif KR(명조) + 본문 Pretendard
+   - 서체: 제목·본문 모두 Pretendard (2026.12.19 명조 제거)
    - 바탕: 밝은 흰빛(질감 없음) 위에 아주 옅은 남색·놋쇠 빛 번짐 (2026.10.20 종이 질감 제거·톤 밝게)
    - 카드: 둥근 모서리·겹 그림자·놋쇠 머리선, 아이콘 일러스트
    - 사진: 액자 프레임·듀오톤·폴라로이드
@@ -8,7 +8,7 @@
    marketer.css(.mk) 보다 뒤에 적용되도록 선택자에 body 를 붙여 우선순위를 높였다.
    ------------------------------------------------------------------ */
 :root {
-  --display: 'Noto Serif KR', 'Nanum Myeongjo', 'Apple SD Gothic Neo', serif;
+  --display: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
   --shadow-card: 0 1px 2px rgba(15,26,48,.05), 0 24px 48px -30px rgba(15,26,48,.28);
   --shadow-float: 0 2px 4px rgba(15,26,48,.06), 0 40px 80px -40px rgba(15,26,48,.4);
 }

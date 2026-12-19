@@ -12,12 +12,20 @@ export const site = siteJson as {
   naverVerify?: string; googleVerify?: string;
 };
 
-export const nav = [
+// 상단 메뉴. children 이 있으면 '업무 분야'처럼 펼쳐지는 묶음 메뉴가 된다 (2026.12.19 메뉴 정리)
+export type NavItem = { href?: string; label: string; children?: { href: string; label: string }[] };
+export const nav: NavItem[] = [
   { href: '/inheritance-lawyer', label: '상속 전문 변호사' },
-  { href: '/legal-reserve', label: '유류분' },
-  { href: '/renunciation', label: '상속포기' },
-  { href: '/guardianship', label: '성년후견인' },
-  { href: '/will', label: '유언' },
+  { label: '업무 분야', children: [
+    { href: '/dispute', label: '상속분쟁 · 상속재산분할' },
+    { href: '/legal-reserve', label: '유류분' },
+    { href: '/contribution', label: '기여분' },
+    { href: '/renunciation', label: '상속포기 · 한정승인' },
+    { href: '/guardianship', label: '성년후견인' },
+    { href: '/will', label: '유언' },
+    { href: '/tax', label: '상속세 · 증여 설계' },
+    { href: '/inheritance', label: '상속 분야 전체 보기' },
+  ] },
   { href: '/columns', label: '칼럼' },
   { href: '/fees', label: '비용' },
 ];
@@ -38,12 +46,16 @@ export const footerNav = [
 ];
 
 // 부동산 전문 하위 사이트(/real-estate) 메뉴. 2026.10.22
-export const reNav = [
+export const reNav: NavItem[] = [
   { href: '/real-estate/lawyer', label: '부동산 전문 변호사' },
-  { href: '/real-estate/deposit', label: '전세보증금' },
-  { href: '/real-estate/sale', label: '매매 · 계약금' },
-  { href: '/real-estate/lease', label: '임대차 · 명도' },
-  { href: '/real-estate/presale', label: '분양' },
+  { label: '업무 분야', children: [
+    { href: '/real-estate/deposit', label: '전세보증금' },
+    { href: '/real-estate/sale', label: '매매 · 계약금' },
+    { href: '/real-estate/lease', label: '임대차 · 명도' },
+    { href: '/real-estate/presale', label: '분양' },
+    { href: '/real-estate/redevelopment', label: '재개발 · 재건축' },
+    { href: '/real-estate/construction', label: '공사대금 · 하자' },
+  ] },
   { href: '/real-estate/columns', label: '칼럼' },
   { href: '/real-estate/fees', label: '비용' },
 ];

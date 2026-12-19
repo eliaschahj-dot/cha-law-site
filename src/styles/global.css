@@ -114,6 +114,7 @@ html.anim .rv.settled { transition: none; opacity: 1; transform: none; }
 .menu a:hover { color: var(--accent); background: var(--box); }
 .menu a.cur { color: var(--accent); background: var(--box); }
 .menu a.on, .menu a.on:hover { color: #fff; background: var(--accent); }
+.mtog { display: none; }
 .navtel { font-size: 15px; font-weight: 900; color: var(--accent); letter-spacing: -.03em; text-decoration: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .mobcta { display: none; }
 
@@ -260,7 +261,17 @@ html.anim .sec-head.settled h2::after { transform: scaleX(1); transition: none; 
 /* ---------- 모바일 ----------
    ≤900: 마케터 시안의 하단 고정 버튼·가로 스크롤 메뉴. ≤640: 나머지 페이지 간격 조정. */
 @media (max-width: 900px) {
-  .menu { -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent); mask-image: linear-gradient(90deg, #000 82%, transparent); padding-right: 20px; }
+  /* 모바일 메뉴: 버튼(.mtog)을 누르면 아래로 한 줄씩 펼쳐짐 */
+  .mtog { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; margin-left: auto; width: 44px; height: 44px; border: 0; background: none; cursor: pointer; padding: 0; }
+  .mtog span { display: block; width: 22px; height: 2px; border-radius: 2px; background: var(--ink); transition: transform .3s, opacity .2s; }
+  .nav.open .mtog span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .nav.open .mtog span:nth-child(2) { opacity: 0; }
+  .nav.open .mtog span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  .menu { position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0; margin: 0; padding: 6px 22px 20px; overflow: visible; background: #fff; box-shadow: 0 24px 40px -20px rgba(15,26,48,.35); visibility: hidden; opacity: 0; transition: opacity .2s, visibility 0s .3s; }
+  .nav.open .menu { visibility: visible; opacity: 1; transition: opacity .2s; }
+  .menu a { padding: 15px 4px; font-size: 16.5px; border-radius: 0; border-bottom: 1px solid var(--line); opacity: 0; transform: translateY(-10px); transition: opacity .3s ease, transform .35s cubic-bezier(.2,.7,.2,1); }
+  .nav.open .menu a { opacity: 1; transform: none; transition-delay: calc(var(--i, 0) * 45ms); }
+  .menu a.on { margin-top: 14px; border-bottom: 0; border-radius: 10px; text-align: center; padding: 15px; }
   .navtel, .brand i { display: none; }
   body { padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
   .mobcta { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; gap: 1px; background: var(--line); border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgba(var(--shadow), .1); padding-bottom: env(safe-area-inset-bottom, 0px); }
@@ -349,6 +360,7 @@ html.anim .sec-head.settled h2::after { transform: scaleX(1); transition: none; 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   html.anim .rv { opacity: 1; transform: none; transition: none; }
+  .menu a, .menu, .mtog span { transition: none !important; }
   .card, .press, .area-card, .principle { transition: none; }
   html.anim .sec-head h2 { clip-path: none; transition: none; }
   .btn { transition: none; }

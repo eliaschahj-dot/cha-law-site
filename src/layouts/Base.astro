@@ -119,9 +119,10 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
         <b>차형진<span>변호사</span></b>
         <i>{v.brandSub} · {site.firm}</i>
       </a>
-      <div class="menu">
-        {nav.map((n) => <a href={n.href} class={isCurrent(n.href) ? 'cur' : undefined} aria-current={isCurrent(n.href) ? 'page' : undefined}>{n.label}</a>)}
-        <a class="on" href={v.contact}>상담 예약</a>
+      <button class="mtog" type="button" aria-expanded="false" aria-controls="mmenu" aria-label="메뉴 열기"><span></span><span></span><span></span></button>
+      <div class="menu" id="mmenu">
+        {nav.map((n, i) => <a href={n.href} style={`--i:${i}`} class={isCurrent(n.href) ? 'cur' : undefined} aria-current={isCurrent(n.href) ? 'page' : undefined}>{n.label}</a>)}
+        <a class="on" href={v.contact} style={`--i:${nav.length}`}>상담 예약</a>
       </div>
       <a class="navtel" href={site.phoneHref}>{site.phone}</a>
     </div>
@@ -164,6 +165,20 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
     </div>
   </footer>
 
+  <script>
+    // 모바일 메뉴: 버튼을 누르면 메뉴가 한 줄씩 차례로 펼쳐진다
+    {
+      const nav = document.querySelector('.nav');
+      const tog = document.querySelector('.mtog');
+      if (nav && tog) {
+        const set = (open: boolean) => { nav.classList.toggle('open', open); tog.setAttribute('aria-expanded', String(open)); tog.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기'); };
+        tog.addEventListener('click', () => set(!nav.classList.contains('open')));
+        nav.querySelectorAll('.menu a').forEach((a) => a.addEventListener('click', () => set(false)));
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+        document.addEventListener('click', (e) => { if (nav.classList.contains('open') && !nav.contains(e.target as Node)) set(false); });
+      }
+    }
+  </script>
   <script>
     // 스크롤 등장 효과: 화면에 들어오는 블록을 순서대로 띄운다 (html.anim 이 없으면 CSS가 적용되지 않아 그대로 보인다)
     if (document.documentElement.classList.contains('anim') && 'IntersectionObserver' in window) {

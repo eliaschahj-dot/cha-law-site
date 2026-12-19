@@ -114,6 +114,18 @@ html.anim .rv.settled { transition: none; opacity: 1; transform: none; }
 .menu a:hover { color: var(--accent); background: var(--box); }
 .menu a.cur { color: var(--accent); background: var(--box); }
 .menu a.on, .menu a.on:hover { color: #fff; background: var(--accent); }
+/* 묶음 메뉴(업무 분야) */
+.menu { overflow: visible; }
+.dd { position: relative; display: flex; }
+.dd::after { content: ""; position: absolute; top: 100%; left: 0; right: 0; height: 14px; }
+.ddt { display: inline-flex; align-items: center; gap: 4px; font: inherit; font-size: 14px; font-weight: 800; letter-spacing: -.05em; color: var(--ink2); background: none; border: 0; cursor: pointer; padding: 9px 10px; border-radius: 4px; white-space: nowrap; transition: .15s; }
+.ddt svg { width: 12px; height: 12px; transition: transform .2s; }
+.ddt:hover, .ddt.cur, .dd.open .ddt { color: var(--accent); background: var(--box); }
+.dd:hover .ddt svg, .dd.open .ddt svg { transform: rotate(180deg); }
+.ddm { position: absolute; top: calc(100% + 12px); left: 50%; transform: translate(-50%, 6px); min-width: 230px; display: grid; padding: 8px; background: #fff; border-radius: 14px; box-shadow: 0 24px 50px -20px rgba(15,26,48,.35), 0 0 0 1px rgba(15,26,48,.06); opacity: 0; visibility: hidden; transition: opacity .2s, transform .2s, visibility 0s .2s; z-index: 5; }
+.dd:hover .ddm, .dd.open .ddm { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition: opacity .2s, transform .2s; }
+.menu .ddm a { display: block; padding: 10px 12px; border-radius: 8px; font-size: 14.5px; font-weight: 700; }
+.menu .ddm a:last-child { margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; color: var(--accent); }
 .mtog { display: none; }
 .navtel { font-size: 15px; font-weight: 900; color: var(--accent); letter-spacing: -.03em; text-decoration: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .mobcta { display: none; }
@@ -267,11 +279,23 @@ html.anim .sec-head.settled h2::after { transform: scaleX(1); transition: none; 
   .nav.open .mtog span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
   .nav.open .mtog span:nth-child(2) { opacity: 0; }
   .nav.open .mtog span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-  .menu { position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0; margin: 0; padding: 6px 22px 20px; overflow: visible; background: #fff; box-shadow: 0 24px 40px -20px rgba(15,26,48,.35); visibility: hidden; opacity: 0; transition: opacity .2s, visibility 0s .3s; }
+  .menu { position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0; margin: 0; padding: 6px 22px 20px; overflow-y: auto; max-height: calc(100dvh - 120px); overscroll-behavior: contain; background: #fff; box-shadow: 0 24px 40px -20px rgba(15,26,48,.35); visibility: hidden; opacity: 0; transition: opacity .2s, visibility 0s .3s; }
   .nav.open .menu { visibility: visible; opacity: 1; transition: opacity .2s; }
   .menu a { padding: 15px 4px; font-size: 16.5px; border-radius: 0; border-bottom: 1px solid var(--line); opacity: 0; transform: translateY(-10px); transition: opacity .3s ease, transform .35s cubic-bezier(.2,.7,.2,1); }
   .nav.open .menu a { opacity: 1; transform: none; transition-delay: calc(var(--i, 0) * 45ms); }
   .menu a.on { margin-top: 14px; border-bottom: 0; border-radius: 10px; text-align: center; padding: 15px; }
+  .dd { display: block; border-bottom: 1px solid var(--line); opacity: 0; transform: translateY(-10px); transition: opacity .3s ease, transform .35s cubic-bezier(.2,.7,.2,1); }
+  .nav.open .dd { opacity: 1; transform: none; transition-delay: calc(var(--i, 0) * 45ms); }
+  .dd::after { display: none; }
+  .ddt { width: 100%; justify-content: space-between; padding: 15px 4px; font-size: 16.5px; border-radius: 0; }
+  .ddt:hover, .ddt.cur, .dd.open .ddt { background: none; }
+  .ddt svg { width: 14px; height: 14px; }
+  .dd:hover .ddt svg { transform: none; }
+  .dd.open .ddt svg { transform: rotate(180deg); }
+  .ddm, .dd:hover .ddm { position: static; transform: none; min-width: 0; padding: 0 0 10px 12px; box-shadow: none; border-radius: 0; background: none; opacity: 1; visibility: visible; display: none; transition: none; }
+  .dd.open .ddm { display: grid; transform: none; }
+  .menu .ddm a { border-bottom: 0; padding: 11px 4px; font-size: 15.5px; color: var(--ink2); }
+  .menu .ddm a:last-child { border-top: 0; margin-top: 0; }
   .navtel, .brand i { display: none; }
   body { padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
   .mobcta { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; gap: 1px; background: var(--line); border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgba(var(--shadow), .1); padding-bottom: env(safe-area-inset-bottom, 0px); }

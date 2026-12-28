@@ -1,5 +1,5 @@
 ---
-/* 주제별 칼럼 모음 허브: 태그마다 글 수와 한 줄 설명. 검색 노출용 내부 링크 허브. */
+/* 주제별 칼럼 모음 허브: 태그마다 한 줄 설명(글 수는 표시하지 않음). 검색 노출용 내부 링크 허브. */
 import Base from '../../../layouts/Base.astro';
 import CtaBand from '../../../components/CtaBand.astro';
 import { getPublicColumns, tagPath } from '../../../data/posts';
@@ -15,7 +15,7 @@ const rest = ordered.filter((t) => tagSeo[t]?.group !== '상속');
 const areas = allAreas;
 const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: '상속 칼럼 주제별 모음', hasPart: main.map((t) => ({ '@type': 'WebPage', name: tagSeo[t]?.title ?? t, url: new URL(tagPath(t), Astro.site).href })) };
 ---
-<Base title="상속 칼럼 주제별 모음 | 유류분·상속포기·상속재산분할·유언·성년후견" rawTitle description={`유류분, 상속재산분할, 상속포기·한정승인, 유언, 성년후견, 상속세, 상속등기까지 주제별로 모은 칼럼 ${cols.length}편. 상속 전문 변호사 차형진.`} jsonLd={ld} breadcrumbs={[{ name: '홈', href: '/' }, { name: '칼럼', href: '/columns' }, { name: '주제별 모음' }]}>
+<Base title="상속 칼럼 주제별 모음 | 유류분·상속포기·상속재산분할·유언·성년후견" rawTitle description={`유류분, 상속재산분할, 상속포기·한정승인, 유언, 성년후견, 상속세, 상속등기까지 주제별로 모은 칼럼입니다. 상속 전문 변호사 차형진.`} jsonLd={ld} breadcrumbs={[{ name: '홈', href: '/' }, { name: '칼럼', href: '/columns' }, { name: '주제별 모음' }]}>
   <section class="area-hero">
     <div class="wrap">
       <div class="crumbs"><a href="/">홈</a><span>/</span><a href="/columns">칼럼</a><span>/</span><span>주제별 모음</span></div>
@@ -30,7 +30,7 @@ const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 
       <div class="grid3">
         {main.map((t) => { const s = tagSeo[t]; const linked = areas.filter((a) => a.tags.includes(t)); return (
           <a class="card" href={tagPath(t)} style="text-decoration:none">
-            <div class="k">{t} · {counts.get(t)}편</div>
+            <div class="k">{t}</div>
             <h3 style="font-size:17px;margin:4px 0 6px">{s?.title ?? `${t} 칼럼 모음`}</h3>
             <p style="font-size:14px">{s?.desc}</p>
             {linked.length > 0 && <p style="color:var(--accent);font-weight:600;font-size:13px">관련 분야: {linked.map((a) => a.name).join(' · ')}</p>}
@@ -43,7 +43,7 @@ const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 
           <div class="grid3">
             {rest.map((t) => { const s = tagSeo[t]; const linked = areas.filter((a) => a.tags.includes(t)); return (
               <a class="card" href={tagPath(t)} style="text-decoration:none">
-                <div class="k">{t} · {counts.get(t)}편</div>
+                <div class="k">{t}</div>
                 <h3 style="font-size:17px;margin:4px 0 6px">{s?.title ?? `${t} 칼럼 모음`}</h3>
                 <p style="font-size:14px">{s?.desc}</p>
                 {linked.length > 0 && <p style="color:var(--accent);font-weight:600;font-size:13px">관련 분야: {linked.map((a) => a.name).join(' · ')}</p>}

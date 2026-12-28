@@ -132,10 +132,16 @@ const ld = {
 
 <style>
   .prose :global(p a) { color: var(--accent); font-weight: 600; }
-  .prose :global(.readnext) { margin-top: 24px; padding: 16px 20px; border-radius: 6px; background: #F1F4F9; line-height: 1.55; }
-  .prose :global(.readnext span) { display: block; font-size: 14px; color: #56617A; }
-  .prose :global(.readnext a) { display: block; margin-top: 4px; text-decoration: none; }
-  .prose :global(.readnext a:hover) { text-decoration: underline; }
+  .prose :global(a.readnext) { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; margin-top: 28px; padding: 20px 20px 20px 24px; border: 1.5px solid var(--accent); border-radius: 10px; background: #F3F7FD; color: var(--ink); text-decoration: none; word-break: keep-all; box-shadow: 0 10px 24px -16px rgba(27,75,143,.55); transition: background .15s, box-shadow .15s; }
+  .prose :global(.readnext small) { display: block; font-size: 15px; line-height: 1.5; color: #56617A; }
+  .prose :global(.readnext b) { display: block; margin-top: 4px; font-size: 18px; line-height: 1.5; font-weight: 700; color: var(--ink); text-wrap: pretty; }
+  .prose :global(.readnext .rn-b) { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 8px; background: var(--accent); color: #fff; font-size: 16px; font-weight: 700; }
+  .prose :global(.readnext .rn-b i) { font-style: normal; transition: transform .15s; }
+  .prose :global(a.readnext:hover) { background: #E6EEFA; box-shadow: 0 14px 28px -14px rgba(27,75,143,.7); }
+  .prose :global(a.readnext:hover .rn-b i) { transform: translateX(4px); }
+  .prose :global(a.readnext:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
+  @media (max-width: 640px) { .prose :global(a.readnext) { flex-direction: column; align-items: stretch; padding: 20px; } }
+  @media (prefers-reduced-motion: reduce) { .prose :global(.readnext .rn-b i) { transition: none; } }
   .essaylink { display: block; margin-top: 34px; padding: 28px; border-radius: 6px; background: #0F1A30; color: #fff; text-decoration: none; word-break: keep-all; }
   .essaylink span, .essaylink i { display: block; font-style: normal; font-size: 15px; color: #C3CAD9; }
   .essaylink b { display: block; margin: 8px 0 14px; font-size: 21px; line-height: 1.45; text-wrap: balance; }

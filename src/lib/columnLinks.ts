@@ -93,7 +93,7 @@ export function linkColumn(html: string, self: Post, all: Post[]): { html: strin
     if (n >= MAX_NEXT) break;
     if (used.has(c.i) || linked.has(c.p.id)) continue;
     used.add(c.i); linked.add(c.p.id); n++;
-    out[c.i] += `<p class="readnext"><span>이어서 읽기</span><a href="${postPath(c.p)}">${escHtml(c.p.title)}</a></p>`;
+    out[c.i] += `<a class="readnext" href="${postPath(c.p)}"><span class="rn-t"><small>이 내용이 더 궁금하시다면</small><b>${escHtml(c.p.title)}</b></span><span class="rn-b">이어서 읽기<i aria-hidden="true">→</i></span></a>`;
   }
   linked.delete(self.id);
   return { html: out.join(''), linked };

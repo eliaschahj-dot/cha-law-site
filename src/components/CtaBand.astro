@@ -1,7 +1,7 @@
 ---
 import { site } from '../data/site';
-interface Props { title?: string; text?: string; area?: string; contact?: string; center?: boolean /* 흰 바탕·가운데 정렬 */ }
-const { title = '지금 상황을 먼저 들려주세요', text = '24시간 안에 변호사가 직접 연락드립니다. 상담 자리에서 방향과 총 예상 비용을 숫자로 말씀드립니다.', area, contact = '/contact', center = false } = Astro.props;
+interface Props { title?: string; text?: string; area?: string; contact?: string; center?: boolean /* 흰 바탕·가운데 정렬 */; ink?: boolean /* 남색 바탕 그대로 가운데 정렬 */ }
+const { title = '지금 상황을 먼저 들려주세요', text = '24시간 안에 변호사가 직접 연락드립니다. 상담 자리에서 방향과 총 예상 비용을 숫자로 말씀드립니다.', area, contact = '/contact', center = false, ink = false } = Astro.props;
 ---
 {center ? (
   <section class="cta-c">
@@ -15,7 +15,7 @@ const { title = '지금 상황을 먼저 들려주세요', text = '24시간 안�
     </div>
   </section>
 ) : (
-<section class="sec band-ink">
+<section class:list={["sec band-ink", { "ink-c": ink }]}>
   <div class="wrap" style="display:grid;gap:18px;max-width:var(--wrap)">
     <div class="gu">상담 예약</div>
     <h2 style="font-size:clamp(26px,3.2vw,38px);font-weight:800">{title}</h2>
@@ -29,6 +29,9 @@ const { title = '지금 상황을 먼저 들려주세요', text = '24시간 안�
 )}
 
 <style>
+  .ink-c .wrap { justify-items: center; text-align: center; }
+  .ink-c .cta-row { justify-content: center; }
+  .ink-c .gu::before { display: none; }
   .cta-c { background: #fff; border-top: 1px solid var(--rule-2); padding-block: 72px; text-align: center; }
   .cta-c h2 { margin: 0; font-size: 26px; line-height: 1.35; font-weight: 700; color: var(--ink); }
   .cta-c p { margin: 12px 0 0; font-size: 17px; color: var(--ink-2); }

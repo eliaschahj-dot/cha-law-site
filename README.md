@@ -35,6 +35,8 @@ functions/api/contact.js    Cloudflare Pages Function — 상담 폼 수신(Rese
 public/                     robots.txt, favicon.svg, og.png
 ```
 
+> **2026.12.28 칼럼 본문 연결**: 빌드할 때 `src/lib/columnLinks.ts`가 본문 문장 속 링크(글당 최대 4개)와 "이어서 읽기"(최대 2개)를 붙입니다. 원고 파일은 그대로이고 새 글에도 자동 적용됩니다. 연결할 말은 그 파일의 `TERMS`에서 고칩니다. 글 끝에는 소개 페이지의 "차형진 변호사의 글"(`#essay`)로 가는 상자가 나오고, 하단 상담 띠는 `CtaBand`의 `ink`(남색·가운데)입니다.
+>
 > **2026.12.28 칼럼 세부 페이지**: 대표 이미지는 화면에 넣지 않습니다(파일과 구조화 데이터의 image는 유지). 글쓴이 줄·글쓴이 카드·대표 이미지(기존 479장과 `scripts/rewrite_columns.py`의 새 이미지)에서 소속 로펌 이름을 뺐습니다. 사이트 공통 머리글과 푸터의 소속·광고 주체 표시는 그대로입니다.
 >
 > **2026.12.28 칼럼 모음 개편**: `/columns`는 제목·검색창·정렬·카드 목록만 남겼습니다. 글 수는 표시하지 않습니다. 글은 모두 HTML에 담고(검색 노출용) 화면에는 9편씩 보여 줍니다. 하단 상담 띠는 `CtaBand`의 `center`(흰 바탕·가운데 정렬)를 쓰며, 다른 페이지의 띠는 그대로입니다. 부동산 칼럼(`/real-estate/columns`)도 같은 화면을 쓰며, 공용 코드는 `src/components/ColumnArchive.astro`입니다.

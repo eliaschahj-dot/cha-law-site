@@ -1,5 +1,4 @@
 ---
-import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import { getPublicColumns, related, postPath, fmtDate, sectionSlug, sections, tagPath, variantOfSection, type Post } from '../../data/posts';
@@ -7,12 +6,17 @@ import { site } from '../../data/site';
 import { allAreas, areaPath } from '../../data/areas';
 import QuickConsult from '../../components/QuickConsult.astro';
 import { tipLinkOf } from '../../data/tiplinks';
+import { linkColumn } from '../../lib/columnLinks';
 
 export async function getStaticPaths() {
   const cols = await getPublicColumns();
-  return cols.map((p) => ({ params: { slug: p.slug || p.id }, props: { p, rel: related(cols, p.tags, 5, p.id) } }));
+  // 본문에서 이미 연결한 글은 아래 '함께 읽는 글'에서 뺀다
+  return cols.map((p) => {
+    const { html, linked } = linkColumn(p.entry.rendered?.html ?? '', p, cols);
+    return { params: { slug: p.slug || p.id }, props: { p, html, rel: related(cols, p.tags, 5 + linked.size, p.id).filter((r) => !linked.has(r.id)).slice(0, 5) } };
+  });
 }
-const { p, rel } = Astro.props as { p: Post; rel: Post[] };
+const { p, html, rel } = Astro.props as { p: Post; html: string; rel: Post[] };
 const sec = sections.find((s) => s.name === p.section);
 const variant = variantOfSection(p.section);
 const home = variant === 're' ? '/real-estate' : '/';
@@ -20,7 +24,8 @@ const colsHref = variant === 're' ? '/real-estate/columns' : '/columns';
 const colsLabel = variant === 're' ? '부동산 칼럼' : '칼럼';
 const field = variant === 're' ? '부동산' : '상속';
 const linkedAreas = allAreas.filter((a) => a.tags.some((t) => p.tags.includes(t))).sort((a, b) => (a.axis === b.axis ? 0 : (a.axis === variant ? -1 : 1))).slice(0, 3);
-const { Content } = await render(p.entry);
+// 글 끝에서 변호사가 직접 쓴 글(소개 페이지의 '차형진 변호사의 글')로 잇는다
+const essay = variant === 're' ? { href: '/real-estate/lawyer#essay', title: '등기부를 끝까지 읽는 변호사가 되기로 한 이유' } : { href: '/inheritance-lawyer#essay', title: '변호사가 비효율일수록 의뢰인이 이기는 이유' };
 // 2026.11.06 방문자 분석 후속: 꿀팁 글(세입자 정보글)은 분쟁 안내 페이지로 잇고, 그 밖의 글은 간이 상담 상자를 둔다. 본문 셋째 소제목 앞에도 복제한다(아래 script).
 const tl = p.section === '꿀팁' ? tipLinkOf({ title: p.title, keyword: p.keyword, tags: p.tags }) : null;
 const faqLd = p.faq.length ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: p.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) } : null;
@@ -46,7 +51,7 @@ const ld = {
       <div class="main">
         {p.full ? (
           <div>
-            <div class="prose"><Content /></div>
+            <div class="prose" set:html={html}></div>
             {tl ? (
               <aside class="tipbox" data-midbox>
                 <div class="k">이 문제로 분쟁이 생겼다면</div>
@@ -77,6 +82,7 @@ const ld = {
             </div>
           </div>
         )}
+        <a class="essaylink" href={essay.href}><span>차형진 변호사의 글</span><b>{essay.title}</b><i>끝까지 읽어보기 →</i></a>
         {linkedAreas.length > 0 && (
           <section>
             <h2>이 글과 관련된 업무 분야</h2>
@@ -111,7 +117,7 @@ const ld = {
       </aside>
     </div>
   </article>
-  <CtaBand />
+  <CtaBand ink contact={variant === 're' ? '/real-estate/contact' : '/contact'} />
 </Base>
 
 <script>
@@ -123,3 +129,15 @@ const ld = {
     if (hs.length >= 3) { const c = box.cloneNode(true) as HTMLElement; c.removeAttribute('id'); c.classList.add('mid'); hs[2].before(c); }
   }
 </script>
+
+<style>
+  .prose :global(p a) { color: var(--accent); font-weight: 600; }
+  .prose :global(.readnext) { margin-top: 24px; padding: 16px 20px; border-radius: 6px; background: #F1F4F9; line-height: 1.55; }
+  .prose :global(.readnext span) { display: block; font-size: 14px; color: #56617A; }
+  .prose :global(.readnext a) { display: block; margin-top: 4px; text-decoration: none; }
+  .prose :global(.readnext a:hover) { text-decoration: underline; }
+  .essaylink { display: block; margin-top: 34px; padding: 28px; border-radius: 6px; background: #0F1A30; color: #fff; text-decoration: none; word-break: keep-all; }
+  .essaylink span, .essaylink i { display: block; font-style: normal; font-size: 15px; color: #C3CAD9; }
+  .essaylink b { display: block; margin: 8px 0 14px; font-size: 21px; line-height: 1.45; text-wrap: balance; }
+  .essaylink:hover b { text-decoration: underline; text-underline-offset: 5px; }
+</style>

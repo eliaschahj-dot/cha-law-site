@@ -1,12 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
-import CtaBand from '../../components/CtaBand.astro';
 import { getPublicColumns, related, postPath, fmtDate, sectionSlug, sections, tagPath, variantOfSection, type Post } from '../../data/posts';
 import { site } from '../../data/site';
 import { allAreas, areaPath } from '../../data/areas';
 import QuickConsult from '../../components/QuickConsult.astro';
 import { tipLinkOf } from '../../data/tiplinks';
 import { linkColumn } from '../../lib/columnLinks';
+import { shapeColumn } from '../../lib/columnHtml';
 
 export async function getStaticPaths() {
   const cols = await getPublicColumns();
@@ -25,9 +25,14 @@ const colsLabel = variant === 're' ? '부동산 칼럼' : '칼럼';
 const field = variant === 're' ? '부동산' : '상속';
 const linkedAreas = allAreas.filter((a) => a.tags.some((t) => p.tags.includes(t))).sort((a, b) => (a.axis === b.axis ? 0 : (a.axis === variant ? -1 : 1))).slice(0, 3);
 // 글 끝에서 변호사가 직접 쓴 글(소개 페이지의 '차형진 변호사의 글')로 잇는다
-const essay = variant === 're' ? { href: '/real-estate/lawyer#essay', title: '등기부를 끝까지 읽는 변호사가 되기로 한 이유' } : { href: '/inheritance-lawyer#essay', title: '변호사가 비효율일수록 의뢰인이 이기는 이유' };
-// 2026.11.06 방문자 분석 후속: 꿀팁 글(세입자 정보글)은 분쟁 안내 페이지로 잇고, 그 밖의 글은 간이 상담 상자를 둔다. 본문 셋째 소제목 앞에도 복제한다(아래 script).
+const essayHref = variant === 're' ? '/real-estate/lawyer#essay' : '/inheritance-lawyer#essay';
+// 2026.11.06 방문자 분석 후속: 꿀팁 글(세입자 정보글)은 분쟁 안내 페이지로 잇고, 그 밖의 글은 간이 상담 상자를 둔다. 안내 상자만 본문 셋째 소제목 앞에도 복제한다(아래 script).
 const tl = p.section === '꿀팁' ? tipLinkOf({ title: p.title, keyword: p.keyword, tags: p.tags }) : null;
+// 따라다니는 '문의하기'가 가는 곳: 글 안의 신청란. 신청란이 없는 글(꿀팁·요약만 실린 글)은 상담 페이지
+const contactPage = variant === 're' ? '/real-estate/contact' : '/contact';
+const ask = p.full && !tl ? '#ask' : tl?.topic ? `${contactPage}?topic=${encodeURIComponent(tl.topic)}` : contactPage;
+const { html: bodyHtml, toc } = p.full ? shapeColumn(html) : { html: '', toc: [] };
+if (toc.length && p.faq.length) toc.push({ id: 'faq', text: '자주 묻는 질문' });
 const faqLd = p.faq.length ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: p.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) } : null;
 const ld = {
   '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, datePublished: p.date, dateModified: p.rewritten || p.date, ...(p.cover ? { image: new URL(p.cover, site.url).href } : {}),
@@ -37,113 +42,213 @@ const ld = {
   publisher: { '@type': 'Person', name: '차형진 변호사', url: site.url },
 };
 ---
-<Base variant={variant} title={p.title} rawTitle={!!p.rewritten} description={p.excerpt || `${p.title} — 차형진 변호사의 ${p.section} 칼럼 (${fmtDate(p.date)})`} jsonLd={faqLd ? [ld, faqLd] : ld} canonical={!p.rewritten && p.source === 'naver' && p.naverUrl ? p.naverUrl : undefined} breadcrumbs={[{ name: '홈', href: home }, { name: colsLabel, href: colsHref }, { name: sec?.label ?? p.section, href: `/columns/topic/${sectionSlug(p.section)}` }, { name: p.title }]}>
-  <article>
-    <section class="area-hero">
-      <div class="wrap">
-        <div class="crumbs"><a href={home}>홈</a><span>/</span><a href={colsHref}>{colsLabel}</a><span>/</span><a href={`/columns/topic/${sectionSlug(p.section)}`}>{sec?.label}</a></div>
-        <div class="gu" style="margin-top:18px">{sec?.label} <small>{fmtDate(p.date)}</small></div>
-        <h1 style="font-size:clamp(28px,4vw,46px)">{p.title}</h1>
-        <p class="lead" style="font-size:14px;color:var(--ink-2);margin-top:14px">글 · <b>{field} 전문 변호사 차형진</b> · 처음 게시 {fmtDate(p.date)}{p.source === 'naver' ? ' 네이버 블로그' : ''}{p.tags.length > 0 && <span style="color:var(--ink-3)"> · {p.tags.map((t) => <a href={tagPath(t)} style="color:inherit;text-decoration:none;margin-right:6px">#{t}</a>)}</span>}</p>
+<Base variant={variant} ask={ask} title={p.title} rawTitle={!!p.rewritten} description={p.excerpt || `${p.title} — 차형진 변호사의 ${p.section} 칼럼 (${fmtDate(p.date)})`} jsonLd={faqLd ? [ld, faqLd] : ld} canonical={!p.rewritten && p.source === 'naver' && p.naverUrl ? p.naverUrl : undefined} breadcrumbs={[{ name: '홈', href: home }, { name: colsLabel, href: colsHref }, { name: sec?.label ?? p.section, href: `/columns/topic/${sectionSlug(p.section)}` }, { name: p.title }]}>
+  <article class="cd">
+    <header class="cd-head">
+      <div class="cd-wrap">
+        <div class="cd-crumb"><a href={colsHref}>{colsLabel}</a>{p.tags.map((t) => <> · <a href={tagPath(t)}>{t}</a></>)}</div>
+        <h1>{p.title}</h1>
+        <p class="cd-by">차형진 변호사 · <time datetime={p.date}>{fmtDate(p.date)}</time></p>
       </div>
-    </section>
-    <div class="wrap area-body">
-      <div class="main">
+    </header>
+    <div class="cd-wrap cd-body">
+      <aside class="cd-side">
+        {toc.length > 0 && (
+          <nav class="cd-toc" aria-label="목차">
+            <b>이 글의 순서</b>
+            <ol>{toc.map((t) => <li><a href={`#${t.id}`}>{t.text}</a></li>)}</ol>
+          </nav>
+        )}
+        <div class="cd-act">
+          <a class="ask" href={ask}>문의하기</a>
+          <a class="tel" href={site.phoneHref}>전화 {site.phone}</a>
+        </div>
+      </aside>
+      <div class="cd-main">
         {p.full ? (
-          <div>
-            <div class="prose" set:html={html}></div>
-            {tl ? (
-              <aside class="tipbox" data-midbox>
-                <div class="k">이 문제로 분쟁이 생겼다면</div>
-                <h3><a href={tl.href}>{tl.label}</a></h3>
-                <p>{tl.desc} 부동산 전문 변호사가 상담도 재판도 직접 합니다.</p>
-                <div class="row"><a class="btn btn-seal btn-sm" href={tl.href}>안내 읽기</a><a class="btn btn-ghost btn-sm" href={tl.topic ? `/real-estate/contact?topic=${encodeURIComponent(tl.topic)}` : '/real-estate/contact'}>부동산 상담 신청</a><a class="btn btn-paper btn-sm" href={site.phoneHref}>전화 {site.phone}</a></div>
-              </aside>
-            ) : (
-              <QuickConsult site={variant} kw={p.keyword || ''} topic={linkedAreas[0]?.name ?? ''} id="qc-col" />
-            )}
-            {p.faq.length > 0 && (
-              <section style="margin-top:34px">
-                <h2>자주 묻는 질문</h2>
-                <div class="faq">{p.faq.map((f) => <details><summary>{f.q}</summary><div class="a">{f.a}</div></details>)}</div>
-              </section>
-            )}
-            {p.rewritten ? (
-              <p class="notice" style="margin-top:28px">{fmtDate(p.date)}에 처음 쓴 글을 {fmtDate(p.rewritten)} 기준으로 홈페이지용으로 다시 정리했습니다. 법령과 실무는 바뀔 수 있으니, 지금 상황에는 상담에서 현재 기준으로 다시 확인합니다.{p.naverUrl && <> <a href={p.naverUrl} target="_blank" rel="noopener nofollow">처음 글 보기</a></>}</p>
-            ) : p.source === 'naver' && p.naverUrl && (
-              <p class="notice bronze" style="margin-top:28px">이 글은 {fmtDate(p.date)} 네이버 블로그에 처음 쓴 글을 옮긴 것입니다. 법령과 실무는 그 뒤로 바뀌었을 수 있으니, 지금 상황에는 상담에서 현재 기준으로 다시 확인합니다. <a href={p.naverUrl} target="_blank" rel="noopener">원문 보기</a></p>
-            )}
-          </div>
+          <div class="prose" set:html={bodyHtml}></div>
         ) : (
           <div class="prose">
-            {p.excerpt && <p style="font-size:17px;color:var(--ink)">{p.excerpt}</p>}
-            <div class="notice" style="margin-top:18px">
-              이 글의 전문은 검토를 거쳐 곧 옮겨 싣습니다.{p.naverUrl && <span> 지금은 원문에서 전체 내용을 읽으실 수 있습니다.<br /><a href={p.naverUrl} target="_blank" rel="noopener" style="font-weight:600">네이버 블로그 원문 보기 ({fmtDate(p.date)}) →</a></span>}
-            </div>
+            {p.excerpt && <p>{p.excerpt}</p>}
+            <p>이 글의 전문은 검토를 거쳐 곧 옮겨 싣습니다.{p.naverUrl && <> 지금은 <a href={p.naverUrl} target="_blank" rel="noopener">네이버 블로그 원문</a>에서 전체 내용을 읽으실 수 있습니다.</>}</p>
           </div>
         )}
-        <a class="essaylink" href={essay.href}><span>차형진 변호사의 글</span><b>{essay.title}</b><i>끝까지 읽어보기 →</i></a>
-        {linkedAreas.length > 0 && (
+        {p.full && tl && (
+          <aside class="tipbox" data-midbox>
+            <div class="k">이 문제로 분쟁이 생겼다면</div>
+            <h3><a href={tl.href}>{tl.label}</a></h3>
+            <p>{tl.desc} 상담도 재판도 변호사가 직접 합니다.</p>
+            <div class="row"><a class="btn btn-seal btn-sm" href={tl.href}>안내 읽기</a><a class="btn btn-ghost btn-sm" href={ask}>부동산 상담 신청</a></div>
+          </aside>
+        )}
+        {p.full && p.faq.length > 0 && (
           <section>
-            <h2>이 글과 관련된 업무 분야</h2>
-            <div class="areas-grid">
-              {linkedAreas.map((a) => <a class="area-card" href={areaPath(a)}><span class="n">{a.axis === 're' ? '부동산' : '상속'}</span><h3>{a.name}</h3><p>{a.short}</p></a>)}
-            </div>
+            <h2 id="faq">자주 묻는 질문</h2>
+            <div class="cd-faq">{p.faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
           </section>
         )}
+        {p.full && <p class="cd-note">{fmtDate(p.rewritten || p.date)} 기준으로 정리한 글입니다. 법령과 실무는 바뀔 수 있어, 상담에서 지금 기준으로 다시 확인합니다.{p.naverUrl && <> <a href={p.naverUrl} target="_blank" rel="noopener nofollow">처음 글 보기</a></>}</p>}
+        {ask === '#ask' && <QuickConsult site={variant} topic={linkedAreas[0]?.name ?? ''} id="ask" photo heading="변호사에게 바로 묻기" note="24시간 안에 차형진 변호사가 직접 연락드립니다." />}
         {rel.length > 0 && (
           <section>
             <h2>함께 읽는 글</h2>
-            <div class="list">
-              {rel.map((r) => <a href={postPath(r)}><time datetime={r.date}>{fmtDate(r.date)}</time><div><b>{r.title}</b></div></a>)}
-            </div>
+            <ul class="cd-rel">{rel.map((r) => <li><a href={postPath(r)}>{r.title}</a></li>)}</ul>
+            {linkedAreas.length > 0 && <p class="cd-areas">관련 업무 분야 {linkedAreas.map((a) => <a href={areaPath(a)}>{a.name}</a>)}</p>}
           </section>
         )}
+        <a class="cd-essay" href={essayHref}>
+          <b>서둘러 결정하지 마세요.</b>
+          <span>어떤 변호사인지 먼저 읽어보고 결정해 주세요.</span>
+          <i>대표 변호사 철학 <em aria-hidden="true">→</em></i>
+        </a>
       </div>
-      <aside class="side">
-        <div class="card">
-          <div class="k">글쓴이</div>
-          <h3 style="font-size:18px">차형진 변호사</h3>
-          <p>{field} 전문 변호사. 상담도 재판도 변호사가 직접 합니다.</p>
-          <a class="btn btn-seal" href={variant === 're' ? '/real-estate/contact' : '/contact'}>상담 신청</a>
-        </div>
-        {p.naverUrl && (
-          <div class="card">
-            <div class="k">원문</div>
-            <p>네이버 블로그 · {fmtDate(p.date)}{p.category && ` · ${p.category}`}</p>
-            <a href={p.naverUrl} target="_blank" rel="noopener" style="font-weight:600;font-size:14px">원문 열기 →</a>
-          </div>
-        )}
-      </aside>
     </div>
   </article>
-  <CtaBand ink contact={variant === 're' ? '/real-estate/contact' : '/contact'} />
 </Base>
 
 <script>
-  // 본문에 소제목이 셋 이상이면 상담·안내 상자를 셋째 소제목 앞에도 복제해 둔다(끝까지 안 읽는 사람용).
-  const prose = document.querySelector('.prose');
-  const box = document.querySelector('[data-midbox]');
+  // 꿀팁 글: 본문에 소제목이 셋 이상이면 안내 상자를 셋째 소제목 앞에도 복제해 둔다(끝까지 안 읽는 사람용).
+  const prose = document.querySelector('.cd .prose');
+  const box = document.querySelector('.cd [data-midbox].tipbox');
   if (prose && box) {
-    const hs = prose.querySelectorAll('h2');
-    if (hs.length >= 3) { const c = box.cloneNode(true) as HTMLElement; c.removeAttribute('id'); c.classList.add('mid'); hs[2].before(c); }
+    const hs = prose.querySelectorAll('h2[id]');
+    if (hs.length >= 3) { const c = box.cloneNode(true) as HTMLElement; c.classList.add('mid'); hs[2].before(c); }
   }
+  // 목차: 지금 읽는 단락을 표시한다
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.cd-toc a'));
+  const heads = links.map((a) => document.getElementById(a.hash.slice(1)));
+  let queued = false;
+  const mark = () => {
+    queued = false;
+    let cur = 0;
+    heads.forEach((h, i) => { if (h && h.getBoundingClientRect().top < window.innerHeight * 0.35) cur = i; });
+    links.forEach((a, i) => { if (i === cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  };
+  if (links.length) { mark(); window.addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(mark); } }, { passive: true }); }
 </script>
 
 <style>
-  .prose :global(p a) { color: var(--accent); font-weight: 600; }
-  .prose :global(a.readnext) { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; margin-top: 28px; padding: 20px 20px 20px 24px; border: 1.5px solid var(--accent); border-radius: 10px; background: #F3F7FD; color: var(--ink); text-decoration: none; word-break: keep-all; box-shadow: 0 10px 24px -16px rgba(27,75,143,.55); transition: background .15s, box-shadow .15s; }
-  .prose :global(.readnext small) { display: block; font-size: 15px; line-height: 1.5; color: #56617A; }
-  .prose :global(.readnext b) { display: block; margin-top: 4px; font-size: 18px; line-height: 1.5; font-weight: 700; color: var(--ink); text-wrap: pretty; }
-  .prose :global(.readnext .rn-b) { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 8px; background: var(--accent); color: #fff; font-size: 16px; font-weight: 700; }
-  .prose :global(.readnext .rn-b i) { font-style: normal; transition: transform .15s; }
-  .prose :global(a.readnext:hover) { background: #E6EEFA; box-shadow: 0 14px 28px -14px rgba(27,75,143,.7); }
-  .prose :global(a.readnext:hover .rn-b i) { transform: translateX(4px); }
-  .prose :global(a.readnext:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
-  @media (max-width: 640px) { .prose :global(a.readnext) { flex-direction: column; align-items: stretch; padding: 20px; } }
-  @media (prefers-reduced-motion: reduce) { .prose :global(.readnext .rn-b i) { transition: none; } }
-  .essaylink { display: block; margin-top: 34px; padding: 28px; border-radius: 6px; background: #0F1A30; color: #fff; text-decoration: none; word-break: keep-all; }
-  .essaylink span, .essaylink i { display: block; font-style: normal; font-size: 15px; color: #C3CAD9; }
-  .essaylink b { display: block; margin: 8px 0 14px; font-size: 21px; line-height: 1.45; text-wrap: balance; }
-  .essaylink:hover b { text-decoration: underline; text-underline-offset: 5px; }
+  .cd { background: #fff; color: var(--ink); font-weight: 400; letter-spacing: -.01em; word-break: keep-all; }
+  .cd-wrap { max-width: 1080px; margin: 0 auto; padding-inline: clamp(20px, 4vw, 40px); }
+  .cd-head { background: #F5F6F8; }
+  .cd-head .cd-wrap { padding-block: clamp(40px, 6.5vw, 84px); }
+  .cd-crumb, .cd-by { font-size: 16px; color: #56617A; }
+  .cd-crumb a { color: inherit; text-decoration: none; }
+  .cd-crumb a:first-child { color: var(--accent); font-weight: 600; }
+  .cd-crumb a:hover { text-decoration: underline; }
+  .cd-head h1 { max-width: 800px; margin: 18px 0; font-size: clamp(29px, 4vw, 44px); line-height: 1.35; letter-spacing: -.02em; font-weight: 700; }
+  .cd-body { display: grid; grid-template-columns: 250px minmax(0, 680px); gap: 72px; align-items: start; padding-block: clamp(40px, 6vw, 80px) clamp(64px, 9vw, 120px); }
+  .cd-main { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(44px, 6vw, 72px); }
+  /* 따라다니는 목차·문의·전화(PC). 휴대폰은 Base 의 하단 고정 버튼이 맡는다 */
+  .cd-side { position: sticky; top: calc(var(--nav) + 28px); display: flex; flex-direction: column; gap: 18px; max-height: calc(100vh - var(--nav) - 56px); }
+  .cd-toc { min-height: 0; display: flex; flex-direction: column; }
+  .cd-toc > b { font-size: 16px; font-weight: 700; padding-bottom: 10px; border-bottom: 2px solid var(--ink); }
+  .cd-toc ol { list-style: none; padding-top: 8px; overflow-y: auto; min-height: 0; }
+  .cd-toc a { display: block; padding: 9px 0; font-size: 16px; line-height: 1.5; color: #3A455C; text-decoration: none; }
+  .cd-toc a:hover { color: var(--accent); }
+  .cd-toc a[aria-current] { color: var(--accent); font-weight: 700; }
+  .cd-act { flex: none; display: grid; gap: 10px; }
+  .cd-act a { display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 6px; border: 1.5px solid var(--accent); font-size: 17px; font-weight: 700; text-decoration: none; }
+  .cd-act .ask { background: var(--accent); color: #fff; }
+  .cd-act .tel { background: #fff; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .cd-act .ask:hover { background: #153D77; } .cd-act .tel:hover { background: #F3F7FD; }
+
+  .cd h2, .cd :global(.prose h2) { margin: 0 0 20px; padding: 0; border: 0; font-size: clamp(22px, 2.6vw, 26px); line-height: 1.45; letter-spacing: -.015em; font-weight: 700; color: var(--ink); scroll-margin-top: calc(var(--nav) + 24px); }
+  .cd .prose { max-width: none; font-size: clamp(17px, 1.5vw, 18px); line-height: 1.85; font-weight: 400; letter-spacing: -.01em; color: #3A455C; }
+  .cd :global(.prose h2[id]) { margin-top: clamp(48px, 6vw, 72px); }
+  .cd :global(.prose > h2[id]:first-child) { margin-top: 0; }
+  .cd :global(.prose h3) { margin: 32px 0 12px; font-size: 20px; line-height: 1.5; font-weight: 700; letter-spacing: -.01em; }
+  .cd :global(.prose strong) { font-weight: 700; }
+  .cd :global(.prose li) { line-height: 1.75; }
+  .cd :global(.prose p a) { color: var(--accent); font-weight: 600; }
+  .cd :global(.sum) { margin-bottom: clamp(36px, 5vw, 56px); }
+  .cd :global(.sum ol) { list-style: none; counter-reset: s; padding: 0; margin: 0; display: grid; gap: 14px; }
+  .cd :global(.sum li) { counter-increment: s; position: relative; padding-left: 32px; line-height: 1.7; color: var(--ink); }
+  .cd :global(.sum li::before) { content: counter(s); position: absolute; left: 0; font-weight: 700; color: var(--accent); }
+  .cd :global(.rowcap) { margin: 22px 0 10px; font-size: 15px; color: #56617A; }
+  .cd :global(.prose ul.rows) { list-style: none; display: block; margin: 22px 0; padding: 0; border-top: 1px solid #DDE1E8; }
+  .cd :global(.prose .rowcap + ul.rows) { margin-top: 0; }
+  .cd :global(.rows li) { padding: clamp(11px, 1.2vw, 14px) 0; border-bottom: 1px solid #DDE1E8; }
+  .cd :global(.rows b) { display: block; font-size: 18px; line-height: 1.5; font-weight: 600; color: var(--ink); }
+  .cd :global(.rows span) { display: block; margin-top: 2px; font-size: 16px; line-height: 1.6; color: #56617A; }
+  .cd :global(.prose ol.cstep) { list-style: none; display: grid; gap: 14px; margin: 22px 0; padding: 0; }
+  .cd :global(.cstep li) { display: flex; gap: 14px; align-items: flex-start; line-height: 1.6; color: var(--ink); padding: 0; background: none; border: 0; }
+  .cd :global(.cstep i) { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: #E4EBF5; color: var(--accent); font-style: normal; font-size: 16px; font-weight: 700; }
+  .cd :global(.cstep span) { padding-top: 2px; }
+  .cd :global(.tablebox) { margin: 22px 0; overflow-x: auto; }
+  .cd :global(.prose table) { font-size: 16px; }
+
+  .cd :global(a.readnext) { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; margin-top: 28px; padding: 20px 20px 20px 24px; border: 1.5px solid var(--accent); border-radius: 10px; background: #F3F7FD; color: var(--ink); text-decoration: none; word-break: keep-all; box-shadow: 0 10px 24px -16px rgba(27,75,143,.55); transition: background .15s, box-shadow .15s; }
+  .cd :global(.readnext small) { display: block; font-size: 15px; line-height: 1.5; color: #56617A; }
+  .cd :global(.readnext b) { display: block; margin-top: 4px; font-size: 18px; line-height: 1.5; font-weight: 700; color: var(--ink); text-wrap: pretty; }
+  .cd :global(.readnext .rn-b) { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 8px; background: var(--accent); color: #fff; font-size: 16px; font-weight: 700; }
+  .cd :global(.readnext .rn-b i) { font-style: normal; transition: transform .15s; }
+  .cd :global(a.readnext:hover) { background: #E6EEFA; box-shadow: 0 14px 28px -14px rgba(27,75,143,.7); }
+  .cd :global(a.readnext:hover .rn-b i) { transform: translateX(4px); }
+  .cd :global(a.readnext:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
+  @media (max-width: 640px) { .cd :global(a.readnext) { flex-direction: column; align-items: stretch; padding: 20px; } }
+  @media (prefers-reduced-motion: reduce) { .cd :global(.readnext .rn-b i) { transition: none; } }
+
+  .cd :global(.tipbox) { margin: 0; padding: clamp(22px, 3vw, 30px); border: 0; border-radius: 6px; background: #F5F6F8; box-shadow: none; }
+  .cd :global(.tipbox.mid) { margin: clamp(36px, 5vw, 56px) 0; }
+  .cd :global(.tipbox .k) { font-size: 15px; font-weight: 400; letter-spacing: 0; color: #56617A; }
+  .cd :global(.tipbox h3) { margin: 6px 0 8px; font-size: 20px; line-height: 1.5; font-weight: 700; letter-spacing: -.01em; }
+  .cd :global(.tipbox h3 a) { color: var(--ink); text-decoration: none; }
+  .cd :global(.tipbox p) { margin: 0; font-size: 16px; line-height: 1.7; font-weight: 400; color: #3A455C; }
+  .cd :global(.tipbox .btn) { min-height: 46px; font-size: 16px; }
+  .cd :global(.tipbox .btn-seal) { color: #fff; }
+
+  .cd-faq { border-top: 1px solid #DDE1E8; }
+  .cd-faq details { border-bottom: 1px solid #DDE1E8; }
+  .cd-faq summary { position: relative; list-style: none; padding: 18px 36px 18px 0; font-size: 18px; line-height: 1.5; font-weight: 600; cursor: pointer; }
+  .cd-faq summary::-webkit-details-marker { display: none; }
+  .cd-faq summary::after { content: "+"; position: absolute; right: 6px; top: 14px; font-size: 24px; line-height: 1.4; font-weight: 400; color: var(--accent); }
+  .cd-faq [open] summary::after { content: "−"; }
+  .cd-faq p { padding: 0 0 22px; font-size: 17px; line-height: 1.8; color: #3A455C; }
+  .cd-note { font-size: 15px; line-height: 1.7; color: #56617A; }
+  .cd-note a { color: inherit; }
+
+  .cd :global(.qc) { margin: 0; gap: 18px; padding: clamp(24px, 4vw, 40px); border: 0; border-radius: 6px; background: #F5F6F8; box-shadow: none; scroll-margin-top: calc(var(--nav) + 24px); }
+  .cd :global(.qc-head) { display: flex; align-items: center; gap: 18px; }
+  .cd :global(.qc-face) { flex: none; width: 76px; height: 76px; border-radius: 50%; object-fit: cover; }
+  .cd :global(.qc-head .k) { display: none; }
+  .cd :global(.qc-head h3) { margin: 0; font-size: 23px; line-height: 1.4; font-weight: 700; letter-spacing: -.015em; }
+  .cd :global(.qc-head p) { margin-top: 4px; font-size: 16px; line-height: 1.6; color: #3A455C; }
+  .cd :global(.qc-tel) { order: 2; padding: 0; border: 0; background: none; align-items: center; }
+  .cd :global(.qc-tel span) { font-size: 16px; font-weight: 400; letter-spacing: 0; color: #3A455C; }
+  .cd :global(.qc-tel b) { font-size: 20px; font-weight: 700; }
+  .cd :global(.qc-tel small) { flex-basis: auto; font-size: 15px; font-weight: 400; color: #56617A; }
+  .cd :global(.qc-form) { gap: 12px; }
+  .cd :global(.qc-row) { grid-template-columns: 1fr; gap: 12px; }
+  .cd :global(.qc-form input[type=text]), .cd :global(.qc-form input[type=tel]) { height: 54px; padding: 0 18px; border-color: #A9B1C0; border-radius: 6px; font-size: 17px; }
+  .cd :global(.qc-form .qc-hp) { height: 1px; }
+  .cd :global(.qc-agree) { font-size: 15px; font-weight: 400; color: #3A455C; }
+  .cd :global(.qc-agree input) { width: 20px; height: 20px; }
+  .cd :global(.qc-btn) { min-height: 56px; border-radius: 6px; font-size: 18px; }
+  .cd :global(.qc-note) { font-size: 15px; font-weight: 400; color: #56617A; }
+
+  .cd-rel { list-style: none; border-top: 1px solid #DDE1E8; }
+  .cd-rel li { border-bottom: 1px solid #DDE1E8; }
+  .cd-rel a { display: block; padding: 17px 0; font-size: 17px; line-height: 1.55; font-weight: 600; text-decoration: none; }
+  .cd-rel a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+  .cd-areas { margin-top: 18px; font-size: 16px; color: #56617A; }
+  .cd-areas a { margin-left: 12px; color: var(--accent); font-weight: 600; text-underline-offset: 4px; }
+
+  .cd-essay { display: block; padding: clamp(28px, 4vw, 40px); border-radius: 6px; background: #0F1A30; color: #fff; text-decoration: none; }
+  .cd-essay b { display: block; font-size: clamp(23px, 2.8vw, 28px); line-height: 1.4; font-weight: 700; letter-spacing: -.015em; }
+  .cd-essay span { display: block; margin-top: 8px; font-size: 17px; line-height: 1.6; color: #C3CAD9; }
+  .cd-essay i { display: inline-flex; align-items: center; gap: 8px; min-height: 50px; margin-top: 24px; padding: 0 24px; border-radius: 6px; background: #fff; color: #0F1A30; font-style: normal; font-size: 17px; font-weight: 700; }
+  .cd-essay em { font-style: normal; transition: transform .15s; }
+  .cd-essay:hover em { transform: translateX(4px); }
+
+  @media (max-width: 1040px) { .cd-body { grid-template-columns: 220px minmax(0, 1fr); gap: 44px; } }
+  @media (max-width: 900px) {
+    .cd-body { grid-template-columns: minmax(0, 1fr); gap: 44px; }
+    .cd-side { position: static; max-height: none; }
+    .cd-act { display: none; }
+    .cd-toc a { padding: 11px 0; }
+    .cd :global(.qc-head) { gap: 14px; }
+    .cd :global(.qc-head h3) { font-size: 20px; }
+    .cd :global(.qc-face) { width: 64px; height: 64px; }
+  }
 </style>

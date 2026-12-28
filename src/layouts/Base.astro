@@ -11,6 +11,7 @@ interface Props {
   breadcrumbs?: { name: string; href?: string }[];
   rawTitle?: boolean;
   variant?: Variant; // 'in' 상속(기본) | 're' 부동산 하위 사이트. 생략하면 주소로 판단한다.
+  ask?: string; // 모바일 하단 고정 버튼을 '문의하기'로 바꾸고 이 주소로 보낸다(칼럼 세부)
   canonical?: string; // 표준 주소를 바꿀 때(재작성 전 칼럼은 네이버 원문)
 }
 const path = Astro.url.pathname;
@@ -133,8 +134,8 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
     </div>
   </nav>
   <div class="mobcta">
-    <a class="m1" href={site.phoneHref}>변호사 직통</a>
-    <a class="m2" href={v.contact}>상담 예약</a>
+    <a class="m1" href={site.phoneHref}>{Astro.props.ask ? '전화하기' : '변호사 직통'}</a>
+    <a class="m2" href={Astro.props.ask ?? v.contact}>{Astro.props.ask ? '문의하기' : '상담 예약'}</a>
   </div>
 
   <main id="top">

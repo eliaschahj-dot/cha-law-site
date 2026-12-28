@@ -2,8 +2,8 @@
 /* 간이 상담 상자(2026.11.06 방문자 분석 후속). 안내·상황 페이지 본문 중간과 칼럼 본문에 넣는다.
    전화 버튼 + 성함·연락처·한 줄 상황 3칸. 전송은 server.js /api/contact (source 에 페이지 경로가 들어간다). */
 import { site as S } from '../data/site';
-interface Props { site?: 'in' | 're'; topic?: string; kw?: string; heading?: string; note?: string; id?: string }
-const { site = 'in', topic = '', kw = '', heading, note, id = 'qc' } = Astro.props;
+interface Props { site?: 'in' | 're'; topic?: string; kw?: string; heading?: string; note?: string; id?: string; photo?: boolean /* 변호사 얼굴 사진 */ }
+const { site = 'in', topic = '', kw = '', heading, note, id = 'qc', photo = false } = Astro.props;
 const contact = site === 're' ? '/real-estate/contact' : '/contact';
 const h = heading ?? (kw ? `${kw} 문제, 이 상황이면 지금 상담하세요` : '이 상황이면 지금 상담하세요');
 const n = note ?? (site === 're'
@@ -13,9 +13,12 @@ const ph = site === 're' ? '한 줄이면 됩니다. 예) 만기 지났는데 �
 ---
 <aside class="qc" data-site={site} id={id} data-midbox>
   <div class="qc-head">
+    {photo && <img class="qc-face" src="/img/cha-face.webp" alt="강의하는 차형진 변호사" width="76" height="76" loading="lazy" />}
+    <div>
     <div class="k">바로 상담</div>
     <h3>{h}</h3>
     <p>{n}</p>
+    </div>
   </div>
   <a class="qc-tel" href={S.phoneHref}><span>변호사 직통</span><b>{S.phone}</b><small>{S.hours}</small></a>
   <form class="qc-form" method="post" action="/api/contact" novalidate>

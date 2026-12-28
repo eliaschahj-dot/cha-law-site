@@ -1,10 +1,9 @@
 ---
 /* 부동산 홈 — 2026.12.29 상속 홈(src/pages/index.astro)과 같은 구성·디자인으로 맞춤. 디자인은 src/styles/home.css 를 함께 씁니다.
-   구성: 히어로(정장 사진·표창·이력 띠) → 돌려받는 방법 → 변호사 소개(현장 사진벽) → 업무 분야(기한 표시) → 부동산 칼럼(NEW) → 상담 신청서
+   구성: 히어로(정장 사진·표창·이력 띠) → 성공사례 4건 → 변호사 소개(현장 사진벽) → 업무 분야 4개 탭 → 부동산 칼럼(NEW) → 상담 신청서
    이전 홈은 git 기록에 남아 있습니다. */
 import Base from '../../layouts/Base.astro';
-import ConsultFormRe from '../../components/ConsultFormRe.astro';
-import { site } from '../../data/site';
+import ConsultHomeRe from '../../components/ConsultHomeRe.astro';
 import { getPublicColumns, postPath, fmtDate } from '../../data/posts';
 import '../../styles/marketer.css';
 import '../../styles/home.css';
@@ -14,21 +13,20 @@ const certs = [
   ['/img/kisti.webp', 'KISTI 패밀리기업 지정서', 'KISTI 패밀리기업 지정', '2024 · 리걸테크 기업 온전'],
 ];
 
-// 상황별 대응 순서입니다. 실제 사건 결과가 아니므로 '성공사례'라고 부르지 않습니다. (지어낸 사례는 변호사 광고 규정 위반)
-// 실제 부동산 성공사례가 오면 상속 홈의 cases 처럼 문제·해결·결과로 바꾸면 됩니다.
+// 성공사례 4건: 변호사 본인이 네이버 블로그에 쓴 사례만 옮겼습니다. 지어낸 사례는 올리지 않습니다. (변호사 광고 규정 위반)
+// 출처(블로그 글 번호): ① 223958353878 ② 223816141263 ③ 223958353878 ④ 224071983222
 const cases = [
-  { bx: '세입자 · 전세보증금', t: '만기가 지났는데 “다음 세입자 오면 주겠다”고만 한다면', d: '보증금 반환은 순서가 결과를 바꿉니다. 이사를 가야 한다면 대항력과 우선변제권부터 지켜야 합니다.', c: '임차권등기 · 반환소송 · 경매 배당', steps: [['실수', '독촉 문자만 보내며 기다리거나, 아무 조치 없이 먼저 이사를 나갑니다.'], ['먼저', '임차권등기명령으로 대항력과 우선변제권을 지킨 뒤 내용증명, 지급명령, 반환소송과 가압류로 압박합니다.'], ['그다음', '그래도 주지 않으면 경매와 배당으로 받습니다. 전세사기가 의심되면 특별법 피해자 결정 신청을 함께 봅니다.']] },
-  { bx: '매수인 · 매도인 · 계약금', t: '“두 배 줄 테니 없던 일로 하자”며 계약을 깨려 한다면', d: '계약금만 오간 단계인지, 이미 이행에 들어간 단계인지에 따라 해제할 수 있는지가 달라집니다.', c: '배액배상 · 처분금지가처분', steps: [['실수', '지금이 어느 단계인지 확인하지 않은 채 상대가 말하는 대로 해제에 응합니다.'], ['먼저', '중도금을 치르는 등 이행에 들어갔는지부터 확정합니다. 가계약금도 목적물과 대금이 특정됐다면 계약으로 봅니다.'], ['그다음', '해제를 막아야 한다면 처분금지가처분으로 상대가 다른 사람에게 파는 것부터 막습니다.']] },
-  { bx: '수분양자 · 분양', t: '모델하우스와 다른 집, 확정수익 약속이 사라진 상가라면', d: '분양사는 이미 답변을 준비해 두었습니다. 광고물과 녹취가 증거입니다.', c: '분양계약 해제 · 손해배상', steps: [['실수', '“원래 다 그렇다”는 분양사의 답변을 듣고 광고물과 문자를 버립니다.'], ['먼저', '카탈로그와 안내 문자, 상담 녹취를 먼저 확보하고 계약서의 면책 문구와 광고의 차이를 비교합니다.'], ['그다음', '해제·취소가 가능한지, 손해배상으로 갈지 정합니다. 중도금 대출이 거절된 경우에도 위약금을 다툴 여지가 있습니다.']] },
-  { bx: '임대인 · 명도', t: '차임을 밀리면서 나가지 않는 세입자가 있다면', d: '임대인이 직접 문을 잠그거나 짐을 옮기면 거꾸로 책임을 지게 됩니다.', c: '점유이전금지가처분 · 명도소송', steps: [['실수', '직접 짐을 빼거나 문을 잠갔다가 오히려 형사 문제가 됩니다.'], ['먼저', '점유이전금지가처분을 먼저 걸어 점유자가 바뀌는 것을 막습니다.'], ['그다음', '차임 연체나 계약 종료를 근거로 명도소송과 연체 차임 청구를 함께 진행해 강제집행까지 끝냅니다.']] },
-  { bx: '조합원 · 현금청산자 · 재개발', t: '조합에서 매도청구 소장이 왔다면', d: '조합이 제시하는 금액이 전부가 아닙니다. 소송에서는 법원 감정으로 시가를 다시 정합니다.', c: '매도청구 대응 · 현금청산', steps: [['실수', '조합이 제시한 감정가에 그대로 서명합니다.'], ['먼저', '법원 감정으로 시가를 다시 평가받고, 답변과 협상을 함께 준비합니다.'], ['그다음', '세입자라면 주거이전비·영업손실 보상을 따로 봅니다. 총회 결의에 하자가 있으면 사업 자체를 다툴 수도 있습니다.']] },
-  { bx: '건축주 · 시공사 · 공사대금', t: '다 지었는데 돈을 안 주거나, 다 받았는데 하자가 있다면', d: '얼마나 했는지, 무엇이 추가 공사였는지, 어디까지가 하자인지를 도면으로 가려야 합니다.', c: '기성고 · 하자 감정 · 유치권', steps: [['실수', '“그건 추가 공사가 아니었다”는 말다툼만 하다가 시간을 보냅니다.'], ['먼저', '건축을 공부한 변호사가 도면과 시방서, 견적서를 직접 읽어 금액을 특정하고 감정 항목을 짭니다.'], ['그다음', '유치권과 가압류로 대금을 먼저 확보하고 소송에 들어갑니다.']] },
+  { tg: '지식산업센터 분양계약', t: '“대형 쇼핑몰 입점 확정” 광고를 믿고 계약했는데', d: '알아보니 입점은 협의조차 없던 이야기였습니다. 사실과 다른 광고를 근거로 계약 취소를 다퉜습니다.', r: '계약 취소 판결' },
+  { tg: '분양계약금', t: '분양상담사의 말에 이끌려 계약한 직장인', d: '계약한 지 6일 만에 철회 의사를 밝혔습니다. 철회할 수 있는 기간을 놓치지 않은 것이 결과를 갈랐습니다.', r: '계약금 전액 환불' },
+  { tg: '지식산업센터 분양계약', t: '계약한 지 한 달이 지나 늦은 줄 알았던 계약', d: '계약서에 청약철회 안내가 없으면, 뒤늦게 안 날부터도 철회할 수 있다는 점을 활용했습니다.', r: '계약금 전액 환불' },
+  { tg: '분양권 해지 위약금', t: '분양사가 위약금은 반드시 내야 한다고 한 계약', d: '계약서의 “고객 확인 하에 진행된 것으로 본다”는 한 줄에서, 설명이 빠졌다는 근거를 찾았습니다.', r: '위약금 전액 감액·면제' },
 ];
 
-const groups: [string, [string, string, string, string?][]][] = [
-  ['계약 뒤 · 분쟁', [['전세보증금 반환', '/real-estate/deposit', '임차권등기부터 경매 배당까지', '만료 즉시'], ['계약금 · 매매 분쟁', '/real-estate/sale', '해제·배액배상·가처분'], ['명도 · 차임', '/real-estate/lease', '나가지 않는 세입자'], ['분양 해제 · 손해배상', '/real-estate/presale', '광고와 다른 집·상가'], ['재개발 · 현금청산', '/real-estate/redevelopment', '매도청구·관리처분계획', '90일'], ['공사대금 · 하자', '/real-estate/construction', '도면으로 금액 특정']]],
-  ['계약 전 · 검토', [['전세 계약 검토', '/real-estate/guide/lease-checklist', '등기부·세금 체납·특약'], ['매매 계약서 검토', '/real-estate/sale', '가계약금·잔금일·특약', '송금 전'], ['분양 계약 검토', '/real-estate/presale', '중도금 대출·위약금 조항'], ['상가 임대차 계약', '/real-estate/lease', '권리금·갱신요구권 10년']]],
-  ['상황별 안내', [['집주인이 바뀌었을 때', '/real-estate/situations/landlord-changed', '보증금은 누구에게 받나'], ['가계약금을 보냈을 때', '/real-estate/situations/gagyeyak', '집주인이 마음을 바꿨다면'], ['권리금을 못 받게 될 때', '/real-estate/situations/premium', '상가를 나가기 전에'], ['누수·균열이 있을 때', '/real-estate/situations/defects', '신축 아파트·빌라 하자']]],
+const groups: [string, [string, string, string][]][] = [
+  ['분양계약', [['분양계약 해제·취소', '/real-estate/presale', '아파트·오피스텔·상가'], ['해제 절차와 계약금 반환', '/real-estate/guide/presale-cancel', '광고물 확보부터 소송까지'], ['허위·과장 광고', '/columns/False-Advertising-Sale-Contract-Cancellation', '광고와 다른 집, 사라진 약속'], ['중도금 대출 거절', '/columns/Interim-Payment-Loan-Rejection-Contract-Termination', '대출이 막혔을 때'], ['지식산업센터 분양', '/columns/Knowledge-Industry-Center-Sales-Fraud', '분양사기 유형과 해제'], ['분양권 해지 위약금', '/columns/Presale-Contract-Cancellation-Penalty', '줄이거나 면제받는 경우']]],
+  ['매매계약', [['매매계약 분쟁', '/real-estate/sale', '해제·위약금·소유권이전'], ['가계약금 분쟁', '/real-estate/situations/gagyeyak', '집주인이 마음을 바꿨을 때'], ['잔금 미지급', '/columns/Buyer-Balance-Nonpayment-Contract-Termination', '매수인이 잔금을 안 줄 때'], ['계약 파기와 계약금', '/columns/Real-Estate-Contract-Cancellation-Deposit', '해약금·위약금 구별'], ['매매계약서 작성', '/columns/Real-Estate-Sale-Contract-Writing', '서명 전에 볼 조항'], ['매매계약 주의할 점', '/columns/Real-Estate-Sales-Contract-Precautions', '계약 전 확인할 서류']]],
+  ['명도 · 인도', [['명도 · 인도 소송', '/real-estate/lease', '나가지 않는 세입자'], ['절차와 기간', '/real-estate/guide/eviction', '가처분부터 강제집행까지'], ['상가 세입자 명도', '/columns/Commercial-Tenant-Eviction', '소송 전에 검토할 수단'], ['명도소송 비용', '/columns/Eviction-Lawsuit-Cost', '월세가 밀린 세입자']]],
+  ['부동산 기타', [['전세보증금 반환', '/real-estate/deposit', '임차권등기부터 경매까지'], ['상가 권리금', '/real-estate/situations/premium', '못 받고 나가게 될 때'], ['재개발 · 재건축', '/real-estate/redevelopment', '매도청구·현금청산'], ['공사대금 · 하자', '/real-estate/construction', '도면으로 금액 특정']]],
 ];
 
 // 부동산 칼럼: 최신 5편(큰 카드 1 + 작은 카드 4). 부동산으로 분류됐지만 제목이 상속인 글은 뺍니다. 빌드 시점 기준 7일 안에 올라온 글은 NEW
@@ -37,7 +35,7 @@ const now = Date.now();
 const isNew = (d: string) => now - new Date(d + 'T00:00:00+09:00').getTime() < 7 * 86400000;
 const tagOf = (t: string) => (/전세|보증금|임차권/.test(t) ? '전세보증금' : /명도|임대차|월세|차임|권리금|임차인|임대인|세입자|상가/.test(t) ? '임대차' : /분양/.test(t) ? '분양' : /재개발|재건축|조합|현금청산/.test(t) ? '재개발' : /공사|하자|누수|유치권/.test(t) ? '공사·하자' : /매매|계약금|매도|매수/.test(t) ? '매매' : '부동산');
 ---
-<Base variant="re" title="부동산 변호사 차형진 | 전세금도 계약금도, 돌려받는 일만큼은 자신 있습니다" rawTitle description="전세보증금, 계약금, 분양대금, 공사대금을 돌려받고 집을 돌려받는 일. 건축학과 법학을 함께 공부한 차형진 변호사(법무법인 베율 부대표)가 등기부·계약서·도면을 직접 읽고, 상담도 서면도 재판도 직접 합니다. 전세 계약 검토 서비스 운영.">
+<Base variant="re" title="부동산 변호사 차형진 | 분양대금도 계약금도, 돌려받는 일만큼은 자신 있습니다" rawTitle description="분양계약 해제, 매매계약 분쟁, 명도·인도, 전세보증금까지. 건축학과 법학을 함께 공부한 차형진 변호사가 계약서와 등기부를 직접 읽고, 상담도 서면도 재판도 직접 합니다.">
 <div class="nx re">
 
 <section class="nh p">
@@ -45,7 +43,7 @@ const tagOf = (t: string) => (/전세|보증금|임차권/.test(t) ? '전세보�
   <div class="shade"></div>
   <div class="nh-w">
     <p class="nh-kick">부동산 변호사 차형진</p>
-    <h1><span>전세금도 계약금도, 돌려받는</span><span>일만큼은 자신 있습니다</span></h1>
+    <h1><span>분양대금도 계약금도, 돌려받는</span><span>일만큼은 자신 있습니다</span></h1>
     <p class="nh-sub">상담도, 서면도, 재판도 변호사가 직접 합니다</p>
     <a class="pill w nh-cta" href="#consult">1:1 부동산 상담 신청 →</a>
     <div class="certs">
@@ -53,35 +51,26 @@ const tagOf = (t: string) => (/전세|보증금|임차권/.test(t) ? '전세보�
     </div>
     <div class="ql cred">
       <div><strong>건축학 · 법학</strong><b>복수전공</b></div>
-      <div><strong>전세 계약 검토</strong><b>서비스 직접 운영</b></div>
+      <div><strong>부동산 계약 검토</strong><b>서비스를 직접 개발</b></div>
       <div><strong>서울시 공익변호사</strong><b>2020년부터</b></div>
       <div><strong>KAIST MBA</strong><b>사회적기업가 과정</b></div>
     </div>
   </div>
 </section>
 
-<section class="sec" id="judge"><div class="wrap">
-  <div class="shd"><p class="sk">돌려받는 방법</p><h2 class="sh">상황마다 <em>먼저 할 일이 다릅니다</em></h2><p class="sp">같은 분쟁도 무엇을 먼저 하느냐에 따라 돌려받는 금액이 달라집니다. 화살표를 눌러 내 상황을 찾아보세요.</p></div>
-  <div class="cs">
-    <article class="feat" id="feat" aria-live="polite">
-      <div class="hd"><b>이런 상황이라면</b><div class="ar" hidden={cases.length < 2}><button type="button" data-d="-1" aria-label="이전 상황">‹</button><button type="button" data-d="1" aria-label="다음 상황">›</button></div></div>
-      <span class="bx" data-f="bx">{cases[0].bx}</span><h3 data-f="t">{cases[0].t}</h3><p class="ds" data-f="d">{cases[0].d}</p><p class="ct" data-f="c">{cases[0].c}</p>
-      <div class="dt" hidden={cases.length < 2}>{cases.map((_, i) => <i class={i === 0 ? 'on' : ''}></i>)}</div>
-    </article>
-    <div class="stepsw">
-      {cases.map((c, i) => <ol class="steps1" data-ci={i} hidden={i !== 0}>{c.steps.map(([k, v]) => <li><span class={`tg k-${k}`}>{k}</span><p>{v}</p></li>)}</ol>)}
-    </div>
-  </div>
-  <p class="cnote">실제 사건 결과가 아니라 일반적인 대응 순서입니다. 계약 내용과 증거, 상대방의 재산 상태에 따라 결과는 사건마다 달라집니다.</p>
+<section class="sec" id="cases"><div class="wrap">
+  <div class="shd"><p class="sk">차형진 변호사</p><h2 class="sh">부동산 계약 <em>성공사례</em></h2><p class="sp">의뢰인을 알아볼 수 없도록 이름과 지역은 적지 않았습니다.</p></div>
+  <ul class="rc">{cases.map((c) => <li><span class="tg">{c.tg}</span><h3>{c.t}</h3><p>{c.d}</p><strong>{c.r}</strong></li>)}</ul>
+  <p class="cnote">사례마다 사실관계가 달라 결과도 달라질 수 있습니다.</p>
 </div></section>
 
 <div class="lv on"><section class="sec k5"><div class="wrap g">
   <div class="tx stick">
     <p class="role">차형진 변호사</p>
-    <h2>전세 계약 검토 서비스를<br /> <em>직접 만들어 운영하는 이유</em></h2>
-    <p class="d">전세사기로 평생 모은 돈을 잃을 위기에 놓인 분들을 상담실에서 너무 많이 만났습니다. 계약서를 조금만 미리 봤다면 막을 수 있는 손해였습니다. 그래서 계약 전에 위험을 거르는 서비스를 직접 만들었습니다. 이미 분쟁이 시작됐다면, 그때부터는 돌려받을 돈을 끝까지 찾아냅니다.</p>
+    <h2>부동산 계약 검토 서비스를<br /> <em>직접 만들었던 이유</em></h2>
+    <p class="d">분양계약이든 매매계약이든, 도장을 찍은 뒤에는 되돌리는 데 훨씬 많은 시간과 돈이 듭니다. 가장 좋은 것은 문제가 터지기 전에 막는 일입니다. 그래서 계약서에 서명하기 전에 위험한 조항을 먼저 짚어 드리는 검토 서비스를 직접 만들어 운영했습니다.</p>
     <p class="cr">건축학 · 법학 복수전공 · 서울특별시장 표창 · 서울시 공익변호사</p>
-    <a class="pill n" href="/real-estate/lawyer">더보기 →</a>
+    <a class="pill n" href="/real-estate/lawyer">변호사 소개와 약력 보기 →</a>
   </div>
   <div class="mas">
     <div class="m1"><figure><img src="/img/field-06.webp" alt="부스에서 계약서 상담 중인 차형진 변호사" loading="lazy" /></figure><figure><img src="/img/field-03.webp" alt="청중이 가득 찬 강연장" loading="lazy" /></figure><figure><img src="/img/field-05.webp" alt="지역 주민 대상 법률 강연" loading="lazy" /></figure></div>
@@ -90,11 +79,11 @@ const tagOf = (t: string) => (/전세|보증금|임차권/.test(t) ? '전세보�
 </div></section></div>
 
 <section class="sec" id="fields"><div class="wrap split">
-  <div><p class="sk">부동산 변호사</p><h2 class="sh">업무 분야<br /><em>한눈에 보기</em></h2><p class="sp">분야를 고르면 맡는 사건 종류를 확인할 수 있습니다. <b style="color:#B4513F">빨간 표시</b>는 놓치면 안 되는 시점입니다.</p>
+  <div><p class="sk">부동산 변호사</p><h2 class="sh">업무 분야<br /><em>한눈에 보기</em></h2><p class="sp">겪고 계신 문제에 가까운 분야를 골라 보세요.</p>
     <div class="tabs" role="tablist">{groups.map(([t], i) => <button type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-g={i}>{t}<span>›</span></button>)}</div>
   </div>
   <div class="card0 board">
-    {groups.map(([t, items], i) => <div class="grid2" data-gp={i} hidden={i !== 0}>{items.map(([n, u, d, k]) => <a href={u}><span>{n}{k && <em class="due">{k}</em>}<span>{d}</span></span><i>→</i></a>)}</div>)}
+    {groups.map(([t, items], i) => <div class="grid2" data-gp={i} hidden={i !== 0}>{items.map(([n, u, d]) => <a href={u}><span>{n}<span>{d}</span></span><i>→</i></a>)}</div>)}
     <div class="bt"><span>선택한 분야 · <b style="color:var(--ink)" id="gsel">{groups[0][0]}</b></span><a href="/real-estate/situations">상황별 안내 전체 보기 ›</a></div>
   </div>
 </div></section>
@@ -119,40 +108,16 @@ const tagOf = (t: string) => (/전세|보증금|임차권/.test(t) ? '전세보�
 
 </div>
 
-<div class="mk">
-  <section class="tint" id="consult">
-    <div class="wrap">
-      <div class="shead mid">
-        <div class="eyebrow">상담 신청</div>
-        <h2>길게 쓰실 필요 <em>없습니다.</em></h2>
-        <p class="sub">사실 그대로, 정리된 만큼만 적어주세요.<br /><strong>제가 직접 읽고, 제가 판단하고, 제가 답하겠습니다.</strong></p>
-      </div>
-      <ConsultFormRe />
-      <div class="contact2">
-        <div><small>변호사 직통</small><a class="tel" href={site.phoneHref}>{site.phone}</a><span>평일 10:00–18:00 · 토 10:00–14:00</span></div>
-        <div><small>이메일 (계약서·등기부 사진 첨부 가능)</small><div class="mail">{site.email}</div><span>검토 후 변호사가 직접 연락드립니다</span></div>
-      </div>
-    </div>
-  </section>
-</div>
+<section class="nx-ask" id="consult">
+  <div data-ask="1"><ConsultHomeRe v={1} /></div>
+  <div data-ask="2" hidden><ConsultHomeRe v={2} /></div>
+  <div data-ask="3" hidden><ConsultHomeRe v={3} /></div>
+</section>
 
 <dialog class="nx-lb" id="nxlb"><img alt="" /><p></p><button type="button" id="nxlbx">닫기</button></dialog>
 
-<script define:vars={{ cases, certs }}>
+<script define:vars={{ certs }}>
   const $ = (s) => document.querySelector(s);
-  // 돌려받는 방법: 상황 넘기기
-  let ci = 0;
-  const feat = $('#feat');
-  const showCase = () => {
-    const c = cases[ci];
-    feat.querySelector('[data-f=bx]').textContent = c.bx;
-    feat.querySelector('[data-f=t]').textContent = c.t;
-    feat.querySelector('[data-f=d]').textContent = c.d;
-    feat.querySelector('[data-f=c]').textContent = c.c;
-    feat.querySelectorAll('.dt i').forEach((d, i) => d.classList.toggle('on', i === ci));
-    document.querySelectorAll('.nx .stepsw [data-ci]').forEach((o, i) => { o.hidden = i !== ci; });
-  };
-  feat.addEventListener('click', (e) => { const b = e.target.closest('[data-d]'); if (!b) return; ci = (ci + Number(b.dataset.d) + cases.length) % cases.length; showCase(); });
   // 업무 분야 탭
   const tabs = document.querySelectorAll('.nx .tabs button');
   tabs.forEach((t) => t.addEventListener('click', () => {
@@ -167,7 +132,7 @@ const tagOf = (t: string) => (/전세|보증금|임차권/.test(t) ? '전세보�
   lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
   // 섹션 페이드인: 사이트 공통 등장 효과(.rv → .in)에 홈 전용 블록을 더한다
   if (document.documentElement.classList.contains('anim') && 'IntersectionObserver' in window) {
-    const els = Array.from(document.querySelectorAll('.nx .shd, .nx .feat, .nx .mini > *, .nx .steps1 > li, .nx .cnote, .nx .k5 .tx, .nx .mas figure, .nx .split > div:first-child, .nx .board, .nx .chd, .nx .ccards > a')).filter((el) => !el.classList.contains('rv'));
+    const els = Array.from(document.querySelectorAll('.nx .shd, .nx .rc > li, .nx .cnote, .nx .k5 .tx, .nx .mas figure, .nx .split > div:first-child, .nx .board, .nx .chd, .nx .ccards > a')).filter((el) => !el.classList.contains('rv'));
     const show = (el) => { el.classList.add('in'); setTimeout(() => el.classList.add('settled'), 1400); };
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { show(e.target); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
     els.forEach((el) => {

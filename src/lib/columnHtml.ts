@@ -19,6 +19,7 @@ function tableToList(table: string): string {
 export function shapeColumn(src: string): { html: string; toc: TocItem[] } {
   let html = src.replace(/<table[\s\S]*?<\/table>/g, tableToList);
   // 맨 앞의 '핵심 요약' + 번호 목록을 요약 구역으로 묶는다(목차에는 넣지 않는다)
+  html = html.replace(/<blockquote>\s*(<p>\s*<strong>핵심 요약<\/strong>\s*<\/p>)\s*<\/blockquote>/, '$1');
   html = html.replace(/<(p|h[2-4])[^>]*>\s*(?:<strong>)?\s*핵심\s*요약\s*:?\s*(?:<\/strong>)?\s*<\/\1>\s*(<ol[^>]*>[\s\S]*?<\/ol>)/, '<section class="sum"><h2 data-sum>세 줄 요약</h2>$2</section>');
   const toc: TocItem[] = []; let n = 0;
   html = html.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/g, (m, attr: string, inner: string) => {

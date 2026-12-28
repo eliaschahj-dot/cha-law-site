@@ -161,7 +161,9 @@ const ld = {
   .cd :global(.prose strong) { font-weight: 700; }
   .cd :global(.prose li) { line-height: 1.75; }
   .cd :global(.prose p a) { color: var(--accent); font-weight: 600; }
-  .cd :global(.sum) { margin-bottom: clamp(36px, 5vw, 56px); }
+  .cd :global(.sum) { margin-bottom: clamp(36px, 5vw, 56px); padding: clamp(24px, 4vw, 36px); border-radius: 6px; background: #F5F6F8; }
+  .cd :global(.prose .sum h2) { margin: 0 0 18px; font-size: 18px; color: var(--accent); }
+  .cd :global(.prose > p + .sum) { margin-top: 28px; }
   .cd :global(.sum ol) { list-style: none; counter-reset: s; padding: 0; margin: 0; display: grid; gap: 14px; }
   .cd :global(.sum li) { counter-increment: s; position: relative; padding-left: 32px; line-height: 1.7; color: var(--ink); }
   .cd :global(.sum li::before) { content: counter(s); position: absolute; left: 0; font-weight: 700; color: var(--accent); }

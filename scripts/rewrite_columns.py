@@ -151,7 +151,7 @@ def make_cover(slug, keyword, title, section):
     for ln in wrap_text(d, title, tf, 1000)[:3]:
         d.text((80, y), ln, font=tf, fill=navy); y += 66
     d.line((80, y + 18, 150, y + 18), fill=brass, width=3)
-    d.text((80, y + 36), "법무법인 베율 부대표 · 부동산 · 상속 전문 · www.lawyer-cha.com", font=font("malgun.ttf", 24), fill=(90, 100, 125))
+    d.text((80, y + 36), "부동산 · 상속 전문 · www.lawyer-cha.com", font=font("malgun.ttf", 24), fill=(90, 100, 125))
     out = IMG_OUT / slug; out.mkdir(parents=True, exist_ok=True)
     p = out / "cover.webp"; img.save(p, "WEBP", quality=82)
     return f"/columns/{slug}/cover.webp"

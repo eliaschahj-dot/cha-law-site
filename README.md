@@ -35,6 +35,8 @@ functions/api/contact.js    Cloudflare Pages Function — 상담 폼 수신(Rese
 public/                     robots.txt, favicon.svg, og.png
 ```
 
+> **2026.12.28 칼럼 세부 페이지**: 대표 이미지를 제목 아래에서 본문이 끝난 자리로 옮겼습니다. 글쓴이 줄·글쓴이 카드·대표 이미지(기존 479장과 `scripts/rewrite_columns.py`의 새 이미지)에서 소속 로펌 이름을 뺐습니다. 사이트 공통 머리글과 푸터의 소속·광고 주체 표시는 그대로입니다.
+>
 > **2026.12.28 칼럼 모음 개편**: `/columns`는 제목·검색창·정렬·카드 목록만 남겼습니다. 글 수는 표시하지 않습니다. 글은 모두 HTML에 담고(검색 노출용) 화면에는 9편씩 보여 줍니다. 하단 상담 띠는 `CtaBand`의 `center`(흰 바탕·가운데 정렬)를 쓰며, 다른 페이지의 띠는 그대로입니다. 부동산 칼럼(`/real-estate/columns`)도 같은 화면을 쓰며, 공용 코드는 `src/components/ColumnArchive.astro`입니다.
 >
 > **2026.11.02 칼럼 재작성(마케터 피드백)**: 네이버에서 옮긴 칼럼은 그대로 두면 유사문서가 되므로 `scripts/rewrite_columns.py`(Claude API)로 '같은 기획·흐름, 새 문장'으로 다시 씁니다. 핵심 키워드를 제목 맨 앞에 두고 본문 포함 6회 이상, 영문 키워드 슬러그(`/columns/Jeonse-Deposit-Return-Lawsuit`), 글마다 새 대표 이미지(`public/columns/{slug}/cover.webp`), FAQ 3개. 원본은 `scripts/naver/original/`에 보관, 옛 주소(logNo)는 서버가 새 슬러그로 301. 재작성 전 글은 표준 주소를 네이버 원문으로 두어 중복으로 잡히지 않게 하고, 동기화로 새로 들어온 글은 재작성 전까지 비공개(`needsRewrite`)입니다. 실행: `python -X utf8 scripts/rewrite_columns.py --limit 20` / `--all` / `--check`.

@@ -39,8 +39,7 @@ const ld = {
         <div class="crumbs"><a href={home}>홈</a><span>/</span><a href={colsHref}>{colsLabel}</a><span>/</span><a href={`/columns/topic/${sectionSlug(p.section)}`}>{sec?.label}</a></div>
         <div class="gu" style="margin-top:18px">{sec?.label} <small>{fmtDate(p.date)}</small></div>
         <h1 style="font-size:clamp(28px,4vw,46px)">{p.title}</h1>
-        {p.cover && <figure style="margin:22px 0 0;border-radius:14px;overflow:hidden;box-shadow:0 18px 40px -24px rgba(15,26,48,.35)"><img src={p.cover} alt={p.title} width="1200" height="630" style="display:block;width:100%;height:auto" /></figure>}
-        <p class="lead" style="font-size:14px;color:var(--ink-2);margin-top:14px">글 · <b>{field} 전문 변호사 차형진</b> (법무법인 베율) · 처음 게시 {fmtDate(p.date)}{p.source === 'naver' ? ' 네이버 블로그' : ''}{p.tags.length > 0 && <span style="color:var(--ink-3)"> · {p.tags.map((t) => <a href={tagPath(t)} style="color:inherit;text-decoration:none;margin-right:6px">#{t}</a>)}</span>}</p>
+        <p class="lead" style="font-size:14px;color:var(--ink-2);margin-top:14px">글 · <b>{field} 전문 변호사 차형진</b> · 처음 게시 {fmtDate(p.date)}{p.source === 'naver' ? ' 네이버 블로그' : ''}{p.tags.length > 0 && <span style="color:var(--ink-3)"> · {p.tags.map((t) => <a href={tagPath(t)} style="color:inherit;text-decoration:none;margin-right:6px">#{t}</a>)}</span>}</p>
       </div>
     </section>
     <div class="wrap area-body">
@@ -78,6 +77,8 @@ const ld = {
             </div>
           </div>
         )}
+        {/* 2026.12.28 대표 이미지는 제목 아래가 아니라 글이 끝난 자리에 둔다(글부터 바로 읽히게). */}
+        {p.cover && <figure style="margin:34px 0 0;border-radius:14px;overflow:hidden;box-shadow:0 18px 40px -24px rgba(15,26,48,.35)"><img src={p.cover} alt={p.title} width="1200" height="630" loading="lazy" decoding="async" style="display:block;width:100%;height:auto" /></figure>}
         {linkedAreas.length > 0 && (
           <section>
             <h2>이 글과 관련된 업무 분야</h2>
@@ -99,7 +100,7 @@ const ld = {
         <div class="card">
           <div class="k">글쓴이</div>
           <h3 style="font-size:18px">차형진 변호사</h3>
-          <p>{field} 전문 변호사. 법무법인 베율 부대표. 상담도 재판도 변호사가 직접 합니다.</p>
+          <p>{field} 전문 변호사. 상담도 재판도 변호사가 직접 합니다.</p>
           <a class="btn btn-seal" href={variant === 're' ? '/real-estate/contact' : '/contact'}>상담 신청</a>
         </div>
         {p.naverUrl && (

@@ -1,120 +1,14 @@
 ---
-/* 상속 칼럼 모음(2026.12.28 개편): 제목 + 검색 + 카드. 글 수는 어디에도 표시하지 않는다.
-   글은 모두 HTML에 담아 검색엔진이 읽을 수 있게 하고, 화면에는 9편씩 나눠 보여 준다. */
+/* 상속 칼럼 모음. 화면은 ColumnArchive 가 그린다. */
 import Base from '../../layouts/Base.astro';
+import ColumnArchive from '../../components/ColumnArchive.astro';
 import CtaBand from '../../components/CtaBand.astro';
-import { getPublicColumns, sectionSlug, visibleSections, postPath, fmtDate, tagPath, type Post } from '../../data/posts';
+import { getPublicColumns, visibleSections } from '../../data/posts';
 import { TAG_ORDER } from '../../data/seo';
-const STEP = 9;
 const visibleNames = visibleSections.map((s) => s.name);
 const list = (await getPublicColumns()).filter((p) => visibleNames.includes(p.section));
-/** 카드에 붙이는 주제: 대표 태그가 없으면 코너 이름 */
-const topicOf = (p: Post) => {
-  const tag = TAG_ORDER.find((t) => p.tags.includes(t));
-  return tag ? { name: tag, href: tagPath(tag) } : { name: p.section, href: `/columns/topic/${sectionSlug(p.section)}` };
-};
 ---
 <Base title="상속 칼럼" description="상속분쟁, 유류분, 상속포기·한정승인, 성년후견, 유언, 상속등기, 상속세. 상담실에서 받은 질문에 상속 전문 변호사가 답해 온 법률 칼럼입니다." breadcrumbs={[{ name: '홈', href: '/' }, { name: '칼럼' }]}>
-  <section class="ca">
-    <div class="wrap">
-      <nav class="ca-crumb" aria-label="현재 위치"><a href="/">홈</a><span aria-hidden="true">›</span><span aria-current="page">칼럼</span></nav>
-      <div class="ca-head">
-        <div>
-          <p class="ca-en" lang="en">INHERITANCE COLUMN</p>
-          <h1>상속 칼럼</h1>
-          <p class="ca-lead">상담실에서 받은 질문에 답해 온 글입니다.</p>
-        </div>
-        <form class="ca-search" id="ca-form" role="search">
-          <input id="ca-q" type="search" aria-label="칼럼 검색" placeholder="칼럼을 검색해 보세요" autocomplete="off" enterkeyhint="search" />
-          <button type="submit" aria-label="검색"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg></button>
-        </form>
-      </div>
-      <div class="ca-sort">
-        <select id="ca-sort" aria-label="정렬"><option value="new">최신순</option><option value="old">오래된순</option></select>
-      </div>
-      <ul class="ca-grid" id="ca-grid" data-step={STEP}>
-        {list.map((p, i) => { const t = topicOf(p); return (
-          <li class:list={[{ later: i >= STEP }]} data-k={p.tags.join(' ')}>
-            <div class="ca-meta"><a class="ca-topic" href={t.href}>{t.name}</a><time datetime={p.date}>{fmtDate(p.date)}</time></div>
-            <div class="ca-box">
-              <h2><a href={postPath(p)}>{p.title}</a></h2>
-              {p.excerpt && <p>{p.excerpt}</p>}
-            </div>
-          </li>
-        ); })}
-      </ul>
-      <p class="ca-none" id="ca-none" role="status" hidden>맞는 글을 찾지 못했습니다. 다른 단어로 찾아보세요.</p>
-      <button class="ca-more" id="ca-more" type="button">글 더 보기</button>
-    </div>
-  </section>
+  <ColumnArchive list={list} heading="상속 칼럼" en="INHERITANCE COLUMN" lead="상담실에서 받은 질문에 답해 온 글입니다." home="/" tagOrder={TAG_ORDER} />
   <CtaBand center text="24시간 안에 변호사가 직접 연락드립니다." />
 </Base>
-
-<script>
-  const grid = document.getElementById('ca-grid')!;
-  const q = document.getElementById('ca-q') as HTMLInputElement;
-  const sort = document.getElementById('ca-sort') as HTMLSelectElement;
-  const more = document.getElementById('ca-more')!;
-  const none = document.getElementById('ca-none')!;
-  const step = Number(grid.dataset.step);
-  const cards = (Array.from(grid.children) as HTMLElement[]).map((el) => ({ el, text: `${el.textContent} ${el.dataset.k}`.toLowerCase() }));
-  let shown = step;
-  const draw = () => {
-    const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    const hits = cards.filter((c) => words.every((w) => c.text.includes(w)));
-    const on = new Set((sort.value === 'old' ? hits.slice().reverse() : hits).slice(0, shown));
-    cards.forEach((c) => c.el.classList.toggle('later', !on.has(c)));
-    more.hidden = hits.length <= shown;
-    none.hidden = hits.length > 0;
-  };
-  q.addEventListener('input', () => { shown = step; draw(); });
-  document.getElementById('ca-form')!.addEventListener('submit', (e) => { e.preventDefault(); shown = step; draw(); q.blur(); });
-  sort.addEventListener('change', () => { shown = step; grid.append(...(sort.value === 'old' ? cards.slice().reverse() : cards).map((c) => c.el)); draw(); });
-  more.addEventListener('click', () => {
-    const before = new Set(cards.filter((c) => !c.el.classList.contains('later')));
-    shown += step; draw();
-    // 키보드로 누른 사람이 새로 나온 첫 글부터 이어 읽도록
-    const next = (Array.from(grid.children) as HTMLElement[]).find((el) => !el.classList.contains('later') && ![...before].some((c) => c.el === el));
-    next?.querySelector<HTMLElement>('h2 a')?.focus({ preventScroll: true });
-  });
-  // 뒤로 가기로 돌아와 검색어·정렬이 남아 있는 경우
-  window.addEventListener('pageshow', () => { if (sort.value === 'old') sort.dispatchEvent(new Event('change')); else if (q.value) draw(); });
-</script>
-
-<style>
-  .ca { background: #fff; padding-block: clamp(24px, 3.5vw, 44px) clamp(56px, 8vw, 96px); word-break: keep-all; }
-  .ca-crumb { display: flex; justify-content: flex-end; gap: 8px; font-size: 15px; color: #56617A; }
-  .ca-crumb a { color: inherit; text-decoration: none; }
-  .ca-crumb [aria-current] { color: var(--ink); font-weight: 600; }
-  .ca-head { margin-top: clamp(28px, 4vw, 48px); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 28px 48px; }
-  .ca-en { margin: 0; font-size: 20px; line-height: 1.4; color: var(--accent); }
-  .ca h1 { margin: 6px 0 0; font-size: clamp(36px, 5vw, 50px); line-height: 1.25; font-weight: 700; letter-spacing: -.02em; color: var(--ink); }
-  .ca-lead { margin: 12px 0 0; font-size: 18px; color: var(--ink-2); }
-  .ca-search { position: relative; flex: 0 1 380px; min-width: min(100%, 300px); }
-  .ca-search input { width: 100%; height: 58px; box-sizing: border-box; padding: 0 64px 0 26px; border: 1px solid #A9B1C0; border-radius: 999px; background: #F7F8FA; color: var(--ink); font: inherit; font-size: 17px; -webkit-appearance: none; appearance: none; }
-  .ca-search input::placeholder { color: #626C80; opacity: 1; }
-  .ca-search input::-webkit-search-cancel-button { display: none; }
-  .ca-search button { position: absolute; right: 7px; top: 7px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; cursor: pointer; }
-  .ca-sort { margin-top: clamp(36px, 5vw, 64px); display: flex; justify-content: flex-end; }
-  .ca-sort select { height: 44px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 6px; background: #fff; color: var(--ink); font: inherit; font-size: 16px; }
-  .ca-grid { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 24px; }
-  .ca-grid li { position: relative; display: flex; flex-direction: column; gap: 20px; padding: 24px; border-radius: 6px; background: #F5F6F8; }
-  .ca-grid li.later { display: none; }
-  .ca-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .ca-meta time { font-size: 15px; color: #626C80; }
-  .ca-topic { position: relative; z-index: 1; padding: 3px 12px; border: 1px solid #A9BDDC; border-radius: 999px; background: #fff; color: var(--accent); font-size: 15px; font-weight: 600; text-decoration: none; }
-  .ca-topic:hover { border-color: var(--accent); }
-  .ca-box { flex: 1; padding: 22px 20px; border-radius: 4px; background: #fff; }
-  .ca-box h2 { margin: 0; font-size: 19px; line-height: 1.45; font-weight: 700; letter-spacing: -.01em; text-wrap: balance; }
-  .ca-box h2 a { color: var(--ink); text-decoration: none; }
-  .ca-box h2 a::after { content: ""; position: absolute; inset: 0; border-radius: 6px; }
-  .ca-grid li:hover h2 a { color: var(--accent); }
-  .ca-box h2 a:focus-visible { outline: none; }
-  .ca-box h2 a:focus-visible::after { outline: 3px solid var(--focus); outline-offset: 2px; }
-  .ca-box p { margin: 16px 0 0; padding-top: 16px; border-top: 1px solid #DDE1E8; font-size: 16px; line-height: 1.6; color: #56617A; }
-  .ca-box p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-  .ca-none { margin: 24px 0 0; font-size: 17px; color: var(--ink-2); }
-  .ca-more { display: block; margin: 48px auto 0; min-height: 52px; padding: 0 44px; border: 1px solid #A9B1C0; border-radius: 999px; background: #fff; color: var(--ink); font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; }
-  .ca-more:hover { border-color: var(--accent); color: var(--accent); }
-  .ca-more[hidden], .ca-none[hidden] { display: none; }
-</style>

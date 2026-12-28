@@ -67,7 +67,7 @@ const tagCounts = area.tags.map((t) => ({ t, n: cols.filter((p) => p.tags.includ
         </div>
         {tagCounts.length > 0 && (
           <p style="margin-top:18px;display:flex;flex-wrap:wrap;gap:8px">
-            {tagCounts.map((x) => <a class="btn btn-paper btn-sm" href={tagPath(x.t)}>#{x.t} 글 {x.n}편 모두 보기</a>)}
+            {tagCounts.map((x) => <a class="btn btn-paper btn-sm" href={tagPath(x.t)}>#{x.t} 글 모두 보기</a>)}
           </p>
         )}
       </section>

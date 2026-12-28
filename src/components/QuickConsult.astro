@@ -2,38 +2,52 @@
 /* 간이 상담 상자(2026.11.06 방문자 분석 후속). 안내·상황 페이지 본문 중간과 칼럼 본문에 넣는다.
    전화 버튼 + 성함·연락처·한 줄 상황 3칸. 전송은 server.js /api/contact (source 에 페이지 경로가 들어간다). */
 import { site as S } from '../data/site';
-interface Props { site?: 'in' | 're'; topic?: string; kw?: string; heading?: string; note?: string; id?: string }
-const { site = 'in', topic = '', kw = '', heading, note, id = 'qc' } = Astro.props;
+interface Props { site?: 'in' | 're'; topic?: string; kw?: string; heading?: string; note?: string; id?: string; letter?: boolean /* 칼럼용 편지형: 가운데 정렬, 위아래 선만 */ }
+const { site = 'in', topic = '', kw = '', heading, note, id = 'qc', letter = false } = Astro.props;
+const columns = site === 're' ? '/real-estate/columns' : '/columns';
 const contact = site === 're' ? '/real-estate/contact' : '/contact';
 const h = heading ?? (kw ? `${kw} 문제, 이 상황이면 지금 상담하세요` : '이 상황이면 지금 상담하세요');
 const n = note ?? (site === 're'
   ? '만료일·잔금일·소장 송달일처럼 기한이 걸린 일부터 봅니다. 계약서와 등기부는 상담에서 사진으로 보내 주시면 됩니다.'
   : '상속포기·한정승인 3개월, 유류분 1년처럼 기한이 걸린 일부터 봅니다. 서류는 상담에서 사진으로 보내 주시면 됩니다.');
-const ph = site === 're' ? '한 줄이면 됩니다. 예) 만기 지났는데 보증금을 못 받고 있습니다' : '한 줄이면 됩니다. 예) 형이 아버지 예금을 미리 빼 갔습니다';
+const ph = letter ? '어떤 일을 겪고 계신가요 (한 줄)' : site === 're' ? '한 줄이면 됩니다. 예) 만기 지났는데 보증금을 못 받고 있습니다' : '한 줄이면 됩니다. 예) 형이 아버지 예금을 미리 빼 갔습니다';
 ---
-<aside class="qc" data-site={site} id={id} data-midbox>
-  <div class="qc-head">
-    <div class="k">바로 상담</div>
-    <h3>{h}</h3>
-    <p>{n}</p>
-  </div>
-  <a class="qc-tel" href={S.phoneHref}><span>변호사 직통</span><b>{S.phone}</b><small>{S.hours}</small></a>
-  <form class="qc-form" method="post" action="/api/contact" novalidate>
+<aside class:list={['qc', letter && 'qc-letter']} data-site={site} id={id} data-midbox>
+  {letter ? (
+    <div class="qc-head">
+      <h2>하루 딱 10명의 의뢰인께</h2>
+      <p>누군가에게는 오래 망설인 끝에 잡은<br />절실한 기회라는 것을 압니다.</p>
+      <p>그래서 많은 분을 짧게 만나기보다,<br />한 분의 이야기에 온 힘을 쏟기로 했습니다.</p>
+      <p>남겨 주신 글은 제가 직접 읽고 연락드립니다.</p>
+      <p class="qc-sign">변호사 차형진</p>
+    </div>
+  ) : (
+    <Fragment>
+      <div class="qc-head">
+        <div class="k">바로 상담</div>
+        <h3>{h}</h3>
+        <p>{n}</p>
+      </div>
+      <a class="qc-tel" href={S.phoneHref}><span>변호사 직통</span><b>{S.phone}</b><small>{S.hours}</small></a>
+    </Fragment>
+  )}
+  <form class="qc-form" method="post" action="/api/contact" novalidate data-phone={S.phone}>
     <input type="hidden" name="site" value={site} />
     {site === 're' && <input type="hidden" name="area" value="부동산" />}
     {topic && <input type="hidden" name="topic" value={topic} />}
     <input type="hidden" name="source" value="" data-source />
     <div class="qc-row">
       <input name="name" type="text" placeholder="성함" required autocomplete="name" aria-label="성함" maxlength="40" />
-      <input name="phone" type="tel" placeholder="연락처 010-0000-0000" required autocomplete="tel" aria-label="연락처" maxlength="30" />
+      <input name="phone" type="tel" placeholder={letter ? '연락처' : '연락처 010-0000-0000'} required autocomplete="tel" aria-label="연락처" maxlength="30" />
     </div>
     <input class="qc-story" name="story" type="text" placeholder={ph} aria-label="상황 한 줄" maxlength="300" />
     <input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" class="qc-hp" />
     <label class="qc-agree"><input name="agree" type="checkbox" required /><span>상담 목적의 개인정보 수집·이용에 동의합니다. 상담 종료 후 1년 안에 파기합니다. <a href="/privacy">방침</a></span></label>
-    <button class="btn btn-seal qc-btn" type="submit">변호사에게 바로 묻기</button>
+    <button class="btn btn-seal qc-btn" type="submit">{letter ? '상담 신청하기' : '변호사에게 바로 묻기'}</button>
     <div class="qc-done" role="status" aria-live="polite"></div>
-    <p class="qc-note">사무실을 거치지 않고 변호사에게 바로 전달됩니다. {S.reply}. 더 자세히 적으시려면 <a href={contact}>상담 신청서</a>로.</p>
+    {!letter && <p class="qc-note">사무실을 거치지 않고 변호사에게 바로 전달됩니다. {S.reply}. 더 자세히 적으시려면 <a href={contact}>상담 신청서</a>로.</p>}
   </form>
+  {letter && <p class="qc-later">아직 급한 일이 아니시라면 서두르지 않으셔도 됩니다.<br /><a href={columns}>칼럼에 정리해 두었으니 먼저 읽어 보세요 →</a></p>}
 </aside>
 
 <script>
@@ -53,6 +67,7 @@ const ph = site === 're' ? '한 줄이면 됩니다. 예) 만기 지났는데 �
     const data: Record<string, unknown> = Object.fromEntries(new FormData(form).entries());
     data.agree = true;
     const h = (window as any).__hit; if (h) { data.sid = h.sid; data.vid = h.vid; }
+    const label = btn.textContent;
     btn.disabled = true; btn.textContent = '보내는 중…';
     try {
       const r = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
@@ -62,8 +77,8 @@ const ph = site === 're' ? '한 줄이면 됩니다. 예) 만기 지났는데 �
       form.querySelectorAll('input:not([type=hidden])').forEach((el) => { (el as HTMLInputElement).disabled = true; });
       btn.textContent = '접수 완료';
     } catch {
-      done.textContent = '전송에 실패했습니다. 위의 전화번호로 연락 주시면 바로 안내드리겠습니다.';
-      btn.disabled = false; btn.textContent = '변호사에게 바로 묻기';
+      done.textContent = '전송에 실패했습니다. ' + form.dataset.phone + '로 전화 주시면 바로 안내드리겠습니다.';
+      btn.disabled = false; btn.textContent = label;
     }
   });
 </script>

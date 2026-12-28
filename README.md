@@ -35,6 +35,8 @@ functions/api/contact.js    Cloudflare Pages Function — 상담 폼 수신(Rese
 public/                     robots.txt, favicon.svg, og.png
 ```
 
+> **2026.12.28 칼럼 모음 개편**: `/columns`는 제목·검색창·정렬·카드 목록만 남겼습니다. 글 수는 표시하지 않습니다. 글은 모두 HTML에 담고(검색 노출용) 화면에는 9편씩 보여 줍니다. 하단 상담 띠는 `CtaBand`의 `center`(흰 바탕·가운데 정렬)를 쓰며, 다른 페이지의 띠는 그대로입니다.
+>
 > **2026.11.02 칼럼 재작성(마케터 피드백)**: 네이버에서 옮긴 칼럼은 그대로 두면 유사문서가 되므로 `scripts/rewrite_columns.py`(Claude API)로 '같은 기획·흐름, 새 문장'으로 다시 씁니다. 핵심 키워드를 제목 맨 앞에 두고 본문 포함 6회 이상, 영문 키워드 슬러그(`/columns/Jeonse-Deposit-Return-Lawsuit`), 글마다 새 대표 이미지(`public/columns/{slug}/cover.webp`), FAQ 3개. 원본은 `scripts/naver/original/`에 보관, 옛 주소(logNo)는 서버가 새 슬러그로 301. 재작성 전 글은 표준 주소를 네이버 원문으로 두어 중복으로 잡히지 않게 하고, 동기화로 새로 들어온 글은 재작성 전까지 비공개(`needsRewrite`)입니다. 실행: `python -X utf8 scripts/rewrite_columns.py --limit 20` / `--all` / `--check`.
 >
 > **2026.11.06 방문자 분석 후속(전환 경로·측정)**: 분석은 `docs/analytics-review-2026-11-06.md`. ① 안내·상황 페이지 둘째 소제목 뒤와 모든 칼럼 본문(셋째 소제목 앞 복제 + 글 끝)에 간이 상담 상자 `QuickConsult.astro`(전화 + 성함·연락처·한 줄, `/api/contact` 로 전송, 유입 경로 `간이신청 /경로`). ② 상담 신청서는 성함·연락처·한 줄만 먼저 보이고 나머지는 `<details class="more">` 로 접음, 전화번호를 폼 위에 크게(`.phonebar`). ③ 소개 페이지 하단 상담 흐름 3단계 + 비용 링크(`.flow3`), 홈 첫 화면 한 줄 요약(`.hero-brief`). ④ 꿀팁 글은 `src/data/tiplinks.ts` 규칙으로 부동산 분쟁 안내 페이지 연결 상자(`.tipbox`). ⑤ 통계: 해외 봇 추정 방문(국가≠KR 이면서 체류 기록 없음·직접 방문 10초 이하·브라우저 언어 비한국어)은 기본으로 제외하고 `/stats?all=1` 로 포함, 전화·메일 버튼 클릭 이벤트(`type: click`), 스크롤 깊이는 load 뒤부터 측정, 허니팟 적중은 로그와 `type: honeypot` 이벤트로 기록.

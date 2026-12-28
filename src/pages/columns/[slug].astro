@@ -88,7 +88,7 @@ const ld = {
           </section>
         )}
         {p.full && <p class="cd-note">{fmtDate(p.rewritten || p.date)} 기준으로 정리한 글입니다. 법령과 실무는 바뀔 수 있어, 상담에서 지금 기준으로 다시 확인합니다.{p.naverUrl && <> <a href={p.naverUrl} target="_blank" rel="noopener nofollow">처음 글 보기</a></>}</p>}
-        {ask === '#ask' && <QuickConsult site={variant} topic={linkedAreas[0]?.name ?? ''} id="ask" photo heading="변호사에게 바로 묻기" note="24시간 안에 차형진 변호사가 직접 연락드립니다." />}
+        {ask === '#ask' && <QuickConsult site={variant} topic={linkedAreas[0]?.name ?? ''} id="ask" heading="변호사에게 바로 묻기" note="24시간 안에 차형진 변호사가 직접 연락드립니다." />}
         {rel.length > 0 && (
           <section>
             <h2>함께 읽는 글</h2>
@@ -209,8 +209,6 @@ const ld = {
   .cd-note a { color: inherit; }
 
   .cd :global(.qc) { margin: 0; gap: 18px; padding: clamp(24px, 4vw, 40px); border: 0; border-radius: 6px; background: #F5F6F8; box-shadow: none; scroll-margin-top: calc(var(--nav) + 24px); }
-  .cd :global(.qc-head) { display: flex; align-items: center; gap: 18px; }
-  .cd :global(.qc-face) { flex: none; width: 76px; height: 76px; border-radius: 50%; object-fit: cover; }
   .cd :global(.qc-head .k) { display: none; }
   .cd :global(.qc-head h3) { margin: 0; font-size: 23px; line-height: 1.4; font-weight: 700; letter-spacing: -.015em; }
   .cd :global(.qc-head p) { margin-top: 4px; font-size: 16px; line-height: 1.6; color: #3A455C; }
@@ -247,8 +245,6 @@ const ld = {
     .cd-side { position: static; max-height: none; }
     .cd-act { display: none; }
     .cd-toc a { padding: 11px 0; }
-    .cd :global(.qc-head) { gap: 14px; }
     .cd :global(.qc-head h3) { font-size: 20px; }
-    .cd :global(.qc-face) { width: 64px; height: 64px; }
   }
 </style>

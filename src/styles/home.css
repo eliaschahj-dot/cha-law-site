@@ -528,12 +528,18 @@
 .nx-lb button{position:absolute;top:8px;right:8px;background:#0A1220;color:#fff;border:0;font-size:13px;font-weight:700;padding:8px 12px;border-radius:999px;cursor:pointer}
 
 /* 부동산 홈 전용 */
-.nx .rc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-.nx .rc li{display:flex;flex-direction:column;align-items:flex-start;padding:34px 34px 30px;border-radius:24px;border:1px solid #E7E9EE;background:#fff;box-shadow:0 24px 48px -36px rgba(20,27,43,.28)}
+.nx .rc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);grid-template-rows:repeat(3,auto);gap:16px}
+.nx .rc li{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:baseline;align-content:center;padding:28px 32px;border-radius:24px;border:1px solid #E7E9EE;background:#fff;box-shadow:0 24px 48px -36px rgba(20,27,43,.28)}
 .nx .rc .tg{font-size:14px;font-weight:700;color:#6B7382}
-.nx .rc h3{margin-top:12px;font-size:22px;line-height:1.45;font-weight:800;letter-spacing:-.045em}
-.nx .rc p{margin:12px 0 26px;font-size:16px;line-height:1.75;color:var(--ink2)}
-.nx .rc strong{align-self:stretch;margin-top:auto;padding-top:20px;border-top:1px solid #EEF0F3;font-size:20px;font-weight:800;letter-spacing:-.04em;color:var(--bl)}
+.nx .rc strong{grid-column:2;grid-row:1;font-size:18px;font-weight:800;letter-spacing:-.04em;color:var(--bl)}
+.nx .rc h3{grid-column:1/-1;margin-top:12px;font-size:20px;line-height:1.45;font-weight:800;letter-spacing:-.045em}
+.nx .rc p{grid-column:1/-1;margin-top:8px;font-size:16px;line-height:1.7;color:var(--ink2)}
+.nx .rc li:first-child{grid-row:1/4;display:flex;flex-direction:column;align-items:flex-start;padding:44px 42px;border:0;background:#0F1B33}
+.nx .rc li:first-child .tg{color:#D9BE8A}
+.nx .rc li:first-child h3{margin-top:18px;font-size:30px;line-height:1.42;color:#fff}
+.nx .rc li:first-child p{margin:18px 0 40px;font-size:17px;line-height:1.8;color:#C3CAD8}
+.nx .rc li:first-child strong{align-self:stretch;margin-top:auto;padding-top:28px;border-top:1px solid rgba(255,255,255,.18);font-size:44px;line-height:1.25;color:#fff}
 .nx.re .board .bt{gap:12px}.nx.re .board .bt a{white-space:nowrap}
 .nx-ask{padding:120px 20px;background:#F7F8FA}
-@media(max-width:600px){.nx.re .nh h1{font-size:min(6.8vw,37px)}.nx.re .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nx.re .tabs button{justify-content:center;min-height:44px;align-items:center}.nx.re .tabs button[aria-selected=true]{border-radius:999px}.nx .rc{grid-template-columns:minmax(0,1fr);gap:14px}.nx .rc li{padding:26px 24px 24px}.nx .rc h3{font-size:20px}.nx-ask{padding-block:80px}}
+@media(max-width:600px){.nx.re .nh h1{font-size:min(6.8vw,37px)}.nx.re .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nx.re .tabs button{justify-content:center;min-height:44px;align-items:center}.nx.re .tabs button[aria-selected=true]{border-radius:999px}.nx .rc li{padding:24px}.nx .rc li:first-child{padding:32px 26px}.nx .rc li:first-child h3{font-size:24px}.nx .rc li:first-child p{font-size:16px;margin-bottom:28px}.nx .rc li:first-child strong{font-size:34px;padding-top:22px}.nx-ask{padding-block:80px}}
+@media(max-width:900px){.nx .rc{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:14px}.nx .rc li:first-child{grid-row:auto}}

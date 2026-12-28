@@ -10,10 +10,10 @@ import { shapeColumn } from '../../lib/columnHtml';
 
 export async function getStaticPaths() {
   const cols = await getPublicColumns();
-  // 본문에서 이미 연결한 글은 아래 '함께 읽는 글'에서 뺀다
+  // 본문에서 이미 연결한 글은 아래 '이어서 많이 읽으신 글'에서 뺀다. 후보 12편 중 방문 기록상 많이 읽힌 5편을 보인다(popular.js, 아래 script)
   return cols.map((p) => {
     const { html, linked } = linkColumn(p.entry.rendered?.html ?? '', p, cols);
-    return { params: { slug: p.slug || p.id }, props: { p, html, rel: related(cols, p.tags, 5 + linked.size, p.id).filter((r) => !linked.has(r.id)).slice(0, 5) } };
+    return { params: { slug: p.slug || p.id }, props: { p, html, rel: related(cols, p.tags, 12 + linked.size, p.id).filter((r) => !linked.has(r.id)).slice(0, 12) } };
   });
 }
 const { p, html, rel } = Astro.props as { p: Post; html: string; rel: Post[] };
@@ -90,8 +90,8 @@ const ld = {
         )}
         {rel.length > 0 && (
           <section>
-            <h2>함께 읽는 글</h2>
-            <ul class="cd-rel">{rel.map((r) => <li><a href={postPath(r)}>{r.title}</a></li>)}</ul>
+            <h2>이어서 많이 읽으신 글</h2>
+            <ul class="cd-rel" data-from={p.slug || p.id}>{rel.map((r, i) => <li data-slug={r.slug || r.id} hidden={i >= 5}><a href={postPath(r)}>{r.title}</a></li>)}</ul>
             {linkedAreas.length > 0 && <p class="cd-areas">관련 업무 분야 {linkedAreas.map((a) => <a href={areaPath(a)}>{a.name}</a>)}</p>}
           </section>
         )}
@@ -112,6 +112,15 @@ const ld = {
   if (prose && box) {
     const hs = prose.querySelectorAll('h2[id]');
     if (hs.length >= 3) { const c = box.cloneNode(true) as HTMLElement; c.classList.add('mid'); hs[2].before(c); }
+  }
+  // 이어서 많이 읽으신 글: 방문 기록 순서로 다시 놓고 앞의 다섯 편만 보인다(기록을 못 받으면 관련도 순서 그대로)
+  const relList = document.querySelector<HTMLUListElement>('.cd-rel');
+  if (relList) {
+    const items = new Map(Array.from(relList.children, (li) => [(li as HTMLElement).dataset.slug!, li as HTMLElement]));
+    fetch(`/api/popular?from=${relList.dataset.from}&c=${[...items.keys()].join(',')}`).then((r) => (r.ok ? r.json() : null)).then((j) => {
+      if (!j?.order?.length) return;
+      (j.order as string[]).forEach((slug, i) => { const li = items.get(slug); if (li) { li.hidden = i >= 5; relList.append(li); } });
+    }).catch(() => {});
   }
   // 목차: 지금 읽는 단락을 표시한다
   const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.cd-toc a'));

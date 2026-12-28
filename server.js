@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 import { DATA_DIR, ensureDir, record, parseUA, readEvents, aggregate, renderStats, sessionsCsv, makeSession, readSession, parseCookies } from './analytics.js';
+import { popularRoute } from './popular.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(__dirname, 'dist');
@@ -260,6 +261,9 @@ app.get(/^\/columns\/([A-Za-z0-9-]+)\/?$/, (req, res, next) => {
   if (!slug) return next();
   res.redirect(301, `/columns/${slug}`);
 });
+
+// 칼럼 끝 '이어서 많이 읽으신 글' 순서
+app.get('/api/popular', popularRoute(columnRedirects));
 
 app.use(express.static(DIST, {
   extensions: ['html'],

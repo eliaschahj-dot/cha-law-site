@@ -34,6 +34,9 @@ const ready: [string, string][] = [
   )}
   <form class="ch-f" method="post" action="/api/contact" novalidate hidden={v === 1} data-min={min}>
     <input type="hidden" name="area" value="부동산" /><input type="hidden" name="site" value="re" /><input type="hidden" name="source" value={`부동산 홈 신청서 ${v}안`} />
+    <label class="ch-l" for={`ch${v}-name`}>성함</label><input id={`ch${v}-name`} name="name" type="text" autocomplete="name" />
+    <label class="ch-l" for={`ch${v}-phone`}>연락처</label><input id={`ch${v}-phone`} name="phone" type="tel" placeholder="010-0000-0000" autocomplete="tel" />
+    <label class="ch-l" for={`ch${v}-email`}>이메일</label><input id={`ch${v}-email`} name="email" type="email" placeholder="name@example.com" autocomplete="email" />
     <fieldset><legend>어떤 분쟁인가요?</legend><div class="ch-k">{kinds.map((k) => <label><input type="radio" name="topic" value={topicOf[k]} /><span>{k}</span></label>)}</div></fieldset>
     {v !== 1 && (
       <Fragment>
@@ -44,14 +47,12 @@ const ready: [string, string][] = [
     <label class="ch-l" for={`ch${v}-story`}>지금까지 있었던 일 <small>{min}자 이상</small></label>
     <textarea id={`ch${v}-story`} name="story" rows="7" placeholder="언제 어떤 계약을 했고, 무엇이 문제가 됐고, 상대방은 뭐라고 하는지 순서대로 적어 주세요."></textarea>
     <p class="ch-n"><span data-count>0</span> / {min}자</p>
-    <label class="ch-l" for={`ch${v}-name`}>성함</label><input id={`ch${v}-name`} name="name" type="text" autocomplete="name" />
-    <label class="ch-l" for={`ch${v}-phone`}>연락처</label><input id={`ch${v}-phone`} name="phone" type="tel" placeholder="010-0000-0000" autocomplete="tel" />
     <input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" class="ch-hp" />
     <label class="ch-a"><input type="checkbox" name="agree" /><span>상담을 위한 개인정보 수집·이용에 동의합니다. 상담 종료 후 1년 안에 파기합니다. <a href="/privacy">개인정보처리방침</a></span></label>
     <button type="submit">검토 요청하기</button>
     <p class="ch-d" role="status" aria-live="polite"></p>
   </form>
-  <p class="ch-u">소장을 받았거나 기한이 며칠 남지 않았다면 <a href={site.phoneHref}>{site.phone}</a>으로 전화해 주세요.</p>
+  <p class="ch-u">소장을 받았거나 기한이 며칠 남지 않았다면 지금 전화해 주세요.<a href={site.phoneHref}>긴급 전화상담</a></p>
 </div>
 
 <script>
@@ -74,18 +75,21 @@ const ready: [string, string][] = [
     f.addEventListener('submit', async (e) => {
       e.preventDefault();
       const stop = (m: string, el?: HTMLElement | null) => { say.textContent = m; el?.focus(); };
-      if (!f.querySelector('[name=topic]:checked')) return stop('어떤 분쟁인지 하나를 골라 주세요.', f.querySelector('[name=topic]') as HTMLElement);
-      for (const el of f.querySelectorAll<HTMLInputElement>('[data-req]')) if (!el.value.trim()) return stop(`${el.dataset.req} 적어 주세요.`, el);
-      if (len() < min) return stop(`지금까지 있었던 일을 ${min}자 이상 적어 주세요. ${min - len()}자가 더 필요합니다.`, story);
       const name = f.querySelector('[name=name]') as HTMLInputElement;
       const phone = f.querySelector('[name=phone]') as HTMLInputElement;
       const agree = f.querySelector('[name=agree]') as HTMLInputElement;
       if (!name.value.trim()) return stop('성함을 적어 주세요.', name);
       if (!phone.value.trim()) return stop('연락처를 적어 주세요.', phone);
+      const email = f.querySelector('[name=email]') as HTMLInputElement;
+      if (!email.value.trim() || !email.checkValidity()) return stop('이메일 주소를 정확히 적어 주세요.', email);
+      if (!f.querySelector('[name=topic]:checked')) return stop('어떤 분쟁인지 하나를 골라 주세요.', f.querySelector('[name=topic]') as HTMLElement);
+      for (const el of f.querySelectorAll<HTMLInputElement>('[data-req]')) if (!el.value.trim()) return stop(`${el.dataset.req} 적어 주세요.`, el);
+      if (len() < min) return stop(`지금까지 있었던 일을 ${min}자 이상 적어 주세요. ${min - len()}자가 더 필요합니다.`, story);
       if (!agree.checked) return stop('개인정보 수집·이용에 동의해 주셔야 접수됩니다.', agree);
       const fd = new FormData(f);
       const data: Record<string, unknown> = Object.fromEntries(fd.entries());
       data.topic = fd.getAll('topic'); data.agree = true;
+      data.story = `이메일: ${email.value.trim()}\n\n${story.value.trim()}`; // 접수 내용에 이메일이 빠지지 않도록 본문 맨 앞에도 적는다
       const h = (window as any).__hit; if (h) { data.sid = h.sid; data.vid = h.vid; }
       const btn = f.querySelector('button') as HTMLButtonElement;
       btn.disabled = true; btn.textContent = '보내는 중…';
@@ -116,15 +120,15 @@ const ready: [string, string][] = [
 .ch-letter p{margin:24px 0 0;font-size:17px;line-height:1.85;color:var(--ink2)}
 .ch-letter a{color:var(--bl);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .ch-letter .sg{font-weight:700;color:var(--ink)}
-.ch-f{display:block;margin-top:36px}
+.ch-f{display:block;margin-top:36px}.ch-f>.ch-l:first-of-type{margin-top:0}
 .ch3 .ch-f{border-top:1px solid var(--ln);margin-top:0;padding-top:44px}
-.ch fieldset{border:0;margin:0;padding:0}.ch legend,.ch-l{display:block;padding:0;margin:26px 0 10px;font-size:16px;font-weight:700}.ch legend{margin-top:0}
+.ch fieldset{border:0;margin:26px 0 0;padding:0}.ch legend,.ch-l{display:block;padding:0;margin:26px 0 10px;font-size:16px;font-weight:700}
 .ch-l small{margin-left:6px;font-size:13.5px;font-weight:500;color:var(--ink3)}
 .ch-k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .ch-k label{position:relative;cursor:pointer}.ch-k input{position:absolute;opacity:0;inset:0}
 .ch-k span{display:flex;align-items:center;justify-content:center;min-height:52px;border:1px solid var(--ln);border-radius:14px;font-size:16px;font-weight:600;background:#fff}
 .ch-k :checked+span{background:var(--n);border-color:var(--n);color:#fff}.ch-k :focus-visible+span{outline:3px solid #9FC0F0;outline-offset:2px}
-.ch-f>input[type=text],.ch-f>input[type=tel],.ch-f textarea{display:block;width:100%;padding:15px 18px;border:1px solid var(--ln);border-radius:14px;background:#fff;font:inherit;font-size:16px;line-height:1.7;color:var(--ink)}
+.ch-f>input[type=text],.ch-f>input[type=tel],.ch-f>input[type=email],.ch-f textarea{display:block;width:100%;padding:15px 18px;border:1px solid var(--ln);border-radius:14px;background:#fff;font:inherit;font-size:16px;line-height:1.7;color:var(--ink)}
 .ch-f textarea{resize:vertical}.ch-f>input:focus,.ch-f textarea:focus{outline:2px solid var(--bl);border-color:var(--bl)}
 .ch-n{margin:8px 0 0;text-align:right;font-size:13.5px;color:var(--ink3)}
 .ch-f>.ch-hp{position:absolute;left:-9999px;width:1px}
@@ -132,6 +136,6 @@ const ready: [string, string][] = [
 .ch-f button{width:100%;min-height:58px;margin-top:24px;border:0;border-radius:999px;background:var(--n);color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
 .ch-f button:hover{background:var(--bl)}
 .ch-d{margin:14px 0 0;min-height:24px;text-align:center;font-size:15px;font-weight:600;color:#B4513F}
-.ch-u{margin:28px 0 0;text-align:center;font-size:14.5px;line-height:1.7;color:var(--ink3)}.ch-u a{font-weight:700;color:var(--ink);white-space:nowrap}
+.ch-u{text-wrap:balance;margin:28px 0 0;text-align:center;font-size:14.5px;line-height:1.7;color:var(--ink3)}.ch-u a{display:flex;align-items:center;justify-content:center;width:fit-content;min-height:50px;margin:14px auto 0;padding:0 30px;border:1.5px solid var(--n);border-radius:999px;background:#fff;color:var(--n);font-size:16px;font-weight:700;text-decoration:none}.ch-u a:hover{background:var(--n);color:#fff}
 @media(max-width:600px){.ch-letter h2{font-size:27px;text-wrap:balance}.ch-letter h2 br{display:none}.ch-h p br,.ch-letter p br{display:none}.ch-letter{padding:40px 0}}
 </style>

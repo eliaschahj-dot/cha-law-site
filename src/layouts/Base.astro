@@ -17,6 +17,23 @@ interface Props {
 const path = Astro.url.pathname;
 const v = variants[Astro.props.variant ?? variantOfPath(path)];
 const { nav, footerNav } = v;
+// 푸터 링크 3묶음(2026.12.30 정리): 상단 메뉴와 겹치는 주소는 한 번만 보여준다
+type Link = { href: string; label: string };
+const work = nav.flatMap((n) => n.children ?? []);
+const fieldPages = ['/registration', '/special-benefit', '/gangnam'];
+const extra = (footerNav as Link[]).filter((n) => !work.some((w) => w.href === n.href) && n.href !== v.home);
+const fcols: [string, Link[]][] = [
+  ['업무 분야', [...work, ...extra.filter((n) => fieldPages.includes(n.href))]],
+  ['안내', [...nav.filter((n) => n.href).map((n) => ({ href: n.href!, label: n.label })), ...extra.filter((n) => !fieldPages.includes(n.href))]],
+  ['바로가기', [
+    { href: v.contact, label: '상담 예약' },
+    { href: v.other.href, label: v.other.label },
+    { href: site.blog, label: '네이버 블로그' },
+    { href: 'https://beyullaw.com', label: '법무법인 베율' },
+    { href: 'https://bohum-banbak.com', label: '보험반박' },
+    { href: '/privacy', label: '개인정보처리방침' },
+  ]],
+];
 const { title, description = v.description, jsonLd, breadcrumbs, rawTitle } = Astro.props;
 const origin = Astro.site?.href ?? site.url; // astro.config의 site (SITE_URL 환경변수) 우선
 const canonical = Astro.props.canonical || new URL(path, origin).href;
@@ -144,26 +161,17 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
 
   <footer>
     <div class="wrap">
-      <div class="fbar"></div>
-      <div class="fmenu">
-        {nav.flatMap((n) => n.children ?? [n as { href: string; label: string }]).map((n) => <a href={n.href}>{n.label}</a>)}
-        <a href={v.contact}>상담 예약</a>
-        {footerNav.map((n) => <a href={n.href}>{n.label}</a>)}
-        <a href={v.other.href} style="font-weight:800">{v.other.label} →</a>
-        <a href={site.blog} target="_blank" rel="noopener">네이버 블로그</a>
-        <a href="https://beyullaw.com" target="_blank" rel="noopener">법무법인 베율</a>
-        <a href="https://bohum-banbak.com" target="_blank" rel="noopener" title="보험금 거절 이의신청서 무료 생성 — 법무법인 베율 변호사들이 만든 서비스">보험반박(보험금 거절 이의신청서 무료 생성)</a>
-        <a href="/privacy">개인정보처리방침</a>
-      </div>
-      <div class="ftwo">
-        <b>차형진 변호사는 부동산과 상속, 두 분야를 함께 맡습니다.</b>
-        <span>지금 보시는 곳은 {v.field} 전문 홈페이지입니다. {v.key === 're' ? '상속' : '부동산'} 사건은 <a href={v.other.href}>{v.other.label}</a>에 따로 정리해 두었고, 상담 창구와 변호사는 같습니다.</span>
-      </div>
-      <div class="finfo">
-        <b>{site.firm}</b> · 부대표 변호사 차형진 · 부동산 · 상속 전문<br />
-        {site.address} ({site.transit})<br />
-        변호사 직통 {site.phone} · {site.email}<br />
-        {site.hours} · {site.closed}
+      <div class="fgrid">
+        <div class="finfo">
+          <b>차형진 변호사</b>
+          <p>{site.firm} 부대표 변호사</p>
+          <p>{site.address}<br />{site.transit}</p>
+          <p><a href={site.phoneHref}>{site.phone}</a><br />{site.email}</p>
+          <p>{site.hours}<br />{site.closed}</p>
+        </div>
+        {fcols.map(([h, links]) => (
+          <div class="fcol"><b>{h}</b><ul>{links.map((n) => <li><a href={n.href} {...(n.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}>{n.label}</a></li>)}</ul></div>
+        ))}
       </div>
       <div class="disc">
         광고 주체: 변호사 차형진 ({site.firm} · {site.bar}) · 이 페이지의 내용은 {v.field}에 관한 일반적인 정보이며, 개별 사건에 대한 법률 자문이 아닙니다. 사건마다 사실관계와 증거, 당사자 사이의 관계에 따라 판단과 결과가 달라질 수 있으며 특정한 결과를 약속하거나 보장하지 않습니다. 기한과 비율은 민법·주택임대차보호법 등 현행 법령을 기준으로 정리했습니다. 상담 내용은 변호사법에 따라 비밀이 유지됩니다. © 2026 차형진 변호사

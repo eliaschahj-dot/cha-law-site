@@ -29,7 +29,6 @@ const fcols: [string, Link[]][] = [
     { href: v.contact, label: '상담 예약' },
     { href: v.other.href, label: v.other.label },
     { href: site.blog, label: '네이버 블로그' },
-    { href: 'https://beyullaw.com', label: '법무법인 베율' },
     { href: 'https://bohum-banbak.com', label: '보험반박' },
     { href: '/privacy', label: '개인정보처리방침' },
   ]],
@@ -166,8 +165,9 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
           <b>차형진 변호사</b>
           <p>{site.firm} 부대표 변호사</p>
           <p>{site.address}<br />{site.transit}</p>
-          <p><a href={site.phoneHref}>{site.phone}</a><br />{site.email}</p>
+          <p>{site.email}</p>
           <p>{site.hours}<br />{site.closed}</p>
+          <a class="fcall" href={site.phoneHref}>긴급 전화상담</a>
         </div>
         {fcols.map(([h, links]) => (
           <div class="fcol"><b>{h}</b><ul>{links.map((n) => <li><a href={n.href} {...(n.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}>{n.label}</a></li>)}</ul></div>

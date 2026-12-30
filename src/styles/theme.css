@@ -58,7 +58,8 @@ body footer .finfo { color: #B9C2D6; font-size: 14.5px; line-height: 1.75; }
 body footer .finfo b { color: #F5F4EF; font-family: var(--display); font-weight: 700; font-size: 20px; }
 body footer .finfo p { margin: 12px 0 0; }
 body footer .finfo b + p { margin-top: 4px; }
-body footer .finfo a { color: #F5F4EF; font-weight: 700; text-decoration: none; }
+body footer .fcall { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 22px; padding: 0 26px; border-radius: 999px; background: #fff; color: #0F1A30; font-size: 15.5px; font-weight: 800; letter-spacing: -.03em; text-decoration: none; }
+body footer .fcall:hover { background: #E9EDF5; }
 body footer .fcol b { color: #8E98B0; font-size: 13px; font-weight: 700; }
 body footer .fcol ul { list-style: none; margin: 10px 0 0; padding: 0; }
 body footer .fcol a { display: block; padding: 5px 0; color: #D6DCE8; font-size: 14.5px; font-weight: 600; letter-spacing: -.03em; text-decoration: none; }

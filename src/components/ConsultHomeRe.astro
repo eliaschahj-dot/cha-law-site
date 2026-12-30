@@ -34,7 +34,7 @@ const ready: [string, string][] = [
   )}
   <form class="ch-f" method="post" action="/api/contact" novalidate hidden={v === 1} data-min={min}>
     <input type="hidden" name="area" value="부동산" /><input type="hidden" name="site" value="re" /><input type="hidden" name="source" value={`부동산 홈 신청서 ${v}안`} />
-    <fieldset><legend>어떤 일인가요</legend><div class="ch-k">{kinds.map((k) => <label><input type="radio" name="topic" value={topicOf[k]} /><span>{k}</span></label>)}</div></fieldset>
+    <fieldset><legend>어떤 분쟁인가요?</legend><div class="ch-k">{kinds.map((k) => <label><input type="radio" name="topic" value={topicOf[k]} /><span>{k}</span></label>)}</div></fieldset>
     {v !== 1 && (
       <Fragment>
         <label class="ch-l" for={`ch${v}-dates`}>계약한 날과 남은 기한</label><input id={`ch${v}-dates`} name="dates" type="text" placeholder="예) 2026년 3월 계약, 잔금일 1월 20일" data-req="계약한 날과 남은 기한을" />
@@ -74,7 +74,7 @@ const ready: [string, string][] = [
     f.addEventListener('submit', async (e) => {
       e.preventDefault();
       const stop = (m: string, el?: HTMLElement | null) => { say.textContent = m; el?.focus(); };
-      if (!f.querySelector('[name=topic]:checked')) return stop('어떤 일인지 하나를 골라 주세요.', f.querySelector('[name=topic]') as HTMLElement);
+      if (!f.querySelector('[name=topic]:checked')) return stop('어떤 분쟁인지 하나를 골라 주세요.', f.querySelector('[name=topic]') as HTMLElement);
       for (const el of f.querySelectorAll<HTMLInputElement>('[data-req]')) if (!el.value.trim()) return stop(`${el.dataset.req} 적어 주세요.`, el);
       if (len() < min) return stop(`지금까지 있었던 일을 ${min}자 이상 적어 주세요. ${min - len()}자가 더 필요합니다.`, story);
       const name = f.querySelector('[name=name]') as HTMLInputElement;

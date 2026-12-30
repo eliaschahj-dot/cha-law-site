@@ -22,6 +22,12 @@ const cases = [
   { tg: '분양권 해지 위약금', t: '분양사가 위약금은 반드시 내야 한다고 한 계약', d: '계약서의 “고객 확인 하에 진행된 것으로 본다”는 한 줄에서, 설명이 빠졌다는 근거를 찾았습니다.', r: '위약금 전액 감액·면제' },
 ];
 
+// 소개글 옆 사진: 왼쪽 줄은 위로, 오른쪽 줄은 아래로 계속 흐른다. 이어 보이도록 같은 사진을 두 번 놓는다
+const photos: [string, string][][] = [
+  [['field-06', '부스에서 계약서 상담 중인 차형진 변호사'], ['field-03', '청중이 가득 찬 강연장'], ['field-08', '사회적 가치 박람회 부스에서 설명하는 차형진 변호사'], ['field-05', '지역 주민 대상 법률 강연']],
+  [['consult-citizen', '공익 법률상담에서 시민과 이야기하는 차형진 변호사'], ['field-01', '재산 보호 강연'], ['field-04', '소셜벤처 박람회 부스'], ['field-07', '강의실에서 강연하는 차형진 변호사']],
+];
+
 const groups: [string, [string, string, string][]][] = [
   ['분양계약', [['분양계약 해제·취소', '/real-estate/presale', '아파트·오피스텔·상가'], ['해제 절차와 계약금 반환', '/real-estate/guide/presale-cancel', '광고물 확보부터 소송까지'], ['허위·과장 광고', '/columns/False-Advertising-Sale-Contract-Cancellation', '광고와 다른 집, 사라진 약속'], ['중도금 대출 거절', '/columns/Interim-Payment-Loan-Rejection-Contract-Termination', '대출이 막혔을 때'], ['지식산업센터 분양', '/columns/Knowledge-Industry-Center-Sales-Fraud', '분양사기 유형과 해제'], ['분양권 해지 위약금', '/columns/Presale-Contract-Cancellation-Penalty', '줄이거나 면제받는 경우']]],
   ['매매계약', [['매매계약 분쟁', '/real-estate/sale', '해제·위약금·소유권이전'], ['가계약금 분쟁', '/real-estate/situations/gagyeyak', '집주인이 마음을 바꿨을 때'], ['잔금 미지급', '/columns/Buyer-Balance-Nonpayment-Contract-Termination', '매수인이 잔금을 안 줄 때'], ['계약 파기와 계약금', '/columns/Real-Estate-Contract-Cancellation-Deposit', '해약금·위약금 구별'], ['매매계약서 작성', '/columns/Real-Estate-Sale-Contract-Writing', '서명 전에 볼 조항'], ['매매계약 주의할 점', '/columns/Real-Estate-Sales-Contract-Precautions', '계약 전 확인할 서류']]],
@@ -43,7 +49,7 @@ const tagOf = (t: string) => (/전세|보증금|임차권/.test(t) ? '전세보�
   <div class="shade"></div>
   <div class="nh-w">
     <p class="nh-kick">부동산 변호사 차형진</p>
-    <h1><span>분양대금도 계약금도, 돌려받는</span><span>일만큼은 자신 있습니다</span></h1>
+    <h1><span>분양대금도 계약금도</span> <span class="lo">돌려받는 일만큼은 자신 있습니다</span></h1>
     <p class="nh-sub">상담도, 서면도, 재판도 변호사가 직접 합니다</p>
     <a class="pill w nh-cta" href="#consult">1:1 부동산 상담 신청 →</a>
     <div class="certs">
@@ -73,8 +79,9 @@ const tagOf = (t: string) => (/전세|보증금|임차권/.test(t) ? '전세보�
     <a class="pill n" href="/real-estate/lawyer">변호사 소개와 약력 보기 →</a>
   </div>
   <div class="mas">
-    <div class="m1"><figure><img src="/img/field-06.webp" alt="부스에서 계약서 상담 중인 차형진 변호사" loading="lazy" /></figure><figure><img src="/img/field-03.webp" alt="청중이 가득 찬 강연장" loading="lazy" /></figure><figure><img src="/img/field-05.webp" alt="지역 주민 대상 법률 강연" loading="lazy" /></figure></div>
-    <div class="m2"><figure><img src="/img/consult-citizen.webp" alt="공익 법률상담에서 시민과 이야기하는 차형진 변호사" loading="lazy" /></figure><figure><img src="/img/field-01.webp" alt="재산 보호 강연" loading="lazy" /></figure><figure><img src="/img/field-04.webp" alt="소셜벤처 박람회 부스" loading="lazy" /></figure></div>
+    {photos.map((col, i) => (
+      <div class={`m${i + 1}`}>{[0, 1].flatMap((n) => col.map(([f, alt]) => <figure aria-hidden={n ? 'true' : undefined}><img src={`/img/${f}.webp`} alt={n ? '' : alt} decoding="async" /></figure>))}</div>
+    ))}
   </div>
 </div></section></div>
 
@@ -130,7 +137,7 @@ const tagOf = (t: string) => (/전세|보증금|임차권/.test(t) ? '전세보�
   lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
   // 섹션 페이드인: 사이트 공통 등장 효과(.rv → .in)에 홈 전용 블록을 더한다
   if (document.documentElement.classList.contains('anim') && 'IntersectionObserver' in window) {
-    const els = Array.from(document.querySelectorAll('.nx .shd, .nx .rc > li, .nx .cnote, .nx .k5 .tx, .nx .mas figure, .nx .split > div:first-child, .nx .board, .nx .chd, .nx .ccards > a')).filter((el) => !el.classList.contains('rv'));
+    const els = Array.from(document.querySelectorAll('.nx .shd, .nx .rc > li, .nx .cnote, .nx .k5 .tx, .nx .mas, .nx .split > div:first-child, .nx .board, .nx .chd, .nx .ccards > a')).filter((el) => !el.classList.contains('rv'));
     const show = (el) => { el.classList.add('in'); setTimeout(() => el.classList.add('settled'), 1400); };
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { show(e.target); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
     els.forEach((el) => {

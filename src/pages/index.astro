@@ -3,8 +3,7 @@
    구성: 히어로(정장 사진·표창·이력 띠) → 성공사례 → 변호사 소개(현장 사진벽) → 업무 분야(기한 표시) → 상속 칼럼(NEW) → 상담 신청서
    이전 홈은 git 기록에 남아 있습니다. */
 import Base from '../layouts/Base.astro';
-import ConsultForm from '../components/ConsultForm.astro';
-import { site } from '../data/site';
+import ConsultHome from '../components/ConsultHome.astro';
 import { getPublicColumns, postPath, fmtDate } from '../data/posts';
 import '../styles/marketer.css';
 import '../styles/home.css';
@@ -122,22 +121,7 @@ const tagOf = (t: string) => (/유류분/.test(t) ? '유류분' : /포기|한정
 
 </div>
 
-<div class="mk">
-  <section class="tint" id="consult">
-    <div class="wrap">
-      <div class="shead mid">
-        <div class="eyebrow">상담 신청</div>
-        <h2>길게 쓰실 필요 <em>없습니다.</em></h2>
-        <p class="sub">사실 그대로, 정리된 만큼만 적어주세요.<br /><strong>제가 직접 읽고, 제가 판단하고, 제가 답하겠습니다.</strong></p>
-      </div>
-      <ConsultForm />
-      <div class="contact2">
-        <div><small>변호사 직통</small><a class="tel" href={site.phoneHref}>{site.phone}</a><span>평일 10:00–18:00 · 토 10:00–14:00</span></div>
-        <div><small>이메일 (사진·서류 첨부 가능)</small><div class="mail">{site.email}</div><span>검토 후 변호사가 직접 연락드립니다</span></div>
-      </div>
-    </div>
-  </section>
-</div>
+<section class="nx-ask" id="consult"><ConsultHome of="in" /></section>
 
 <dialog class="nx-lb" id="nxlb"><img alt="" /><p></p><button type="button" id="nxlbx">닫기</button></dialog>
 

@@ -3,7 +3,7 @@
    구성: 히어로(정장 사진·표창·이력 띠) → 성공사례 4건 → 변호사 소개(현장 사진벽) → 업무 분야 4개 탭 → 부동산 칼럼(NEW) → 상담 신청서
    이전 홈은 git 기록에 남아 있습니다. */
 import Base from '../../layouts/Base.astro';
-import ConsultHomeRe from '../../components/ConsultHomeRe.astro';
+import ConsultHome from '../../components/ConsultHome.astro';
 import { getPublicColumns, postPath, fmtDate } from '../../data/posts';
 import '../../styles/marketer.css';
 import '../../styles/home.css';
@@ -116,7 +116,7 @@ const tagOf = (t: string) => (/전세|보증금|임차권/.test(t) ? '전세보�
 </div>
 
 <section class="nx-ask" id="consult">
-  <ConsultHomeRe />
+  <ConsultHome of="re" />
 </section>
 
 <dialog class="nx-lb" id="nxlb"><img alt="" /><p></p><button type="button" id="nxlbx">닫기</button></dialog>

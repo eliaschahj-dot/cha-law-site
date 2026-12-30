@@ -1,36 +1,59 @@
 ---
-/* 부동산 홈 상담 신청(2026.12.29). kim: 진입장벽을 높일 것 → 편지를 읽은 뒤 모든 칸을 적어야 접수된다. */
+/* 두 홈(상속 /, 부동산 /real-estate)의 상담 신청. kim: 진입장벽을 높일 것 → 편지를 읽은 뒤 모든 칸을 적어야 접수된다. (부동산 2026.12.29, 상속 2026.12.30) */
 import { site } from '../data/site';
-const kinds = ['분양계약', '매매계약', '명도·인도', '부동산 기타'];
-const topicOf: Record<string, string> = { 분양계약: '분양', 매매계약: '매매', '명도·인도': '임대차', '부동산 기타': '기타' };
+interface Props { of: 'in' | 're' }
+const { of } = Astro.props;
+type Field = { name: string; label: string; ph: string; need: string; note?: boolean }; // note: 접수 항목에 없는 칸이라 상담 내용 앞에 붙여 보낸다
+const c = {
+  re: {
+    area: '부동산', letter: ['평생 모은 돈이 계약서 한 장에 걸려 있고,', '누구에게 물어야 할지도 막막한 분들이 계십니다.'], columns: '/real-estate/columns',
+    kinds: [['분양', '분양계약'], ['매매', '매매계약'], ['임대차', '명도·인도'], ['기타', '부동산 기타']],
+    fields: [
+      { name: 'dates', label: '계약한 날과 남은 기한', ph: '예) 2026년 3월 계약, 잔금일 1월 20일', need: '계약한 날과 남은 기한을' },
+      { name: 'amount', label: '걸려 있는 금액', ph: '예) 계약금 5,000만 원', need: '걸려 있는 금액을' },
+    ] as Field[],
+    story: '언제 어떤 계약을 했고, 무엇이 문제가 됐고, 상대방은 뭐라고 하는지 순서대로 적어 주세요.',
+    urgent: '소장을 받았거나 기한이 며칠 남지 않았다면 지금 전화해 주세요.',
+  },
+  in: {
+    area: '상속', letter: ['가족을 떠나보낸 마음을 추스르기도 전에,', '남은 가족과 재산을 두고 다퉈야 하는 분들이 계십니다.'], columns: '/columns',
+    kinds: [['분할', '상속재산분할'], ['유류분', '유류분'], ['기여분', '기여분·특별수익'], ['포기', '상속포기·한정승인'], ['후견', '성년후견'], ['유언', '유언'], ['세금', '상속세·증여'], ['기타', '상속 기타']],
+    fields: [
+      { name: 'when_died', label: '돌아가신 시기', ph: '예) 2026년 8월 / 아직 생존해 계십니다', need: '돌아가신 시기를' },
+      { name: 'heirs', label: '상속인 구성', ph: '예) 어머니, 형, 저 (3명)', need: '상속인 구성을' },
+      { name: 'estate', label: '상속재산', ph: '예) 아파트 한 채와 예금, 모두 12억 원쯤', need: '상속재산을', note: true },
+    ] as Field[],
+    story: '재산은 지금 어떻게 되어 있고, 무엇이 문제가 됐고, 다른 가족은 뭐라고 하는지 순서대로 적어 주세요.',
+    urgent: '소장을 받았거나 상속포기 기한이 얼마 남지 않았다면 지금 전화해 주세요.',
+  },
+}[of];
 const min = 100;
 ---
 <div class="ch">
     <div class="ch-letter">
       <h2>제가 하루 10명<br /> 무료상담을 지원해드리는 이유</h2>
       <p>그 절박함을 알기 때문입니다.</p>
-      <p>평생 모은 돈이 계약서 한 장에 걸려 있고,<br /> 누구에게 물어야 할지도 막막한 분들이 계십니다.<br /> 그런 분이 비용 때문에 돌아서지 않으셨으면 합니다.</p>
-      <p>그래서 이 자리는 하루 열 분께만 드립니다.<br /> 가볍게 궁금하신 점이라면 <a href="/real-estate/columns">부동산 칼럼</a>을 먼저 읽어 주시고,<br /> 절박한 분께 자리를 양보해 주세요.</p>
+      <p>{c.letter[0]}<br /> {c.letter[1]}<br /> 그런 분이 비용 때문에 돌아서지 않으셨으면 합니다.</p>
+      <p>그래서 이 자리는 하루 열 분께만 드립니다.<br /> 가볍게 궁금하신 점이라면 <a href={c.columns}>{c.area} 칼럼</a>을 먼저 읽어 주시고,<br /> 절박한 분께 자리를 양보해 주세요.</p>
       <p>꼭 필요한 분이라면 아래를 빠짐없이 적어 주세요.<br /> 제가 직접 읽겠습니다.</p>
       <p class="sg">변호사 차형진</p>
     </div>
   <form class="ch-f" method="post" action="/api/contact" novalidate data-min={min}>
-    <input type="hidden" name="area" value="부동산" /><input type="hidden" name="site" value="re" /><input type="hidden" name="source" value="부동산 홈 신청서" />
+    <input type="hidden" name="area" value={c.area} /><input type="hidden" name="site" value={of} /><input type="hidden" name="source" value={`${c.area} 홈 신청서`} />
     <label class="ch-l" for="ch-name">성함</label><input id="ch-name" name="name" type="text" autocomplete="name" />
     <label class="ch-l" for="ch-phone">연락처</label><input id="ch-phone" name="phone" type="tel" placeholder="010-0000-0000" autocomplete="tel" />
     <label class="ch-l" for="ch-email">이메일</label><input id="ch-email" name="email" type="email" placeholder="name@example.com" autocomplete="email" />
-    <fieldset><legend>어떤 분쟁인가요?</legend><div class="ch-k">{kinds.map((k) => <label><input type="radio" name="topic" value={topicOf[k]} /><span>{k}</span></label>)}</div></fieldset>
-        <label class="ch-l" for="ch-dates">계약한 날과 남은 기한</label><input id="ch-dates" name="dates" type="text" placeholder="예) 2026년 3월 계약, 잔금일 1월 20일" data-req="계약한 날과 남은 기한을" />
-        <label class="ch-l" for="ch-amount">걸려 있는 금액</label><input id="ch-amount" name="amount" type="text" placeholder="예) 계약금 5,000만 원" data-req="걸려 있는 금액을" />
+    <fieldset><legend>어떤 분쟁인가요?</legend><div class="ch-k">{c.kinds.map(([k, l]) => <label><input type="radio" name="topic" value={k} /><span>{l}</span></label>)}</div></fieldset>
+    {c.fields.map((x) => <Fragment><label class="ch-l" for={`ch-${x.name}`}>{x.label}</label><input id={`ch-${x.name}`} name={x.name} type="text" placeholder={x.ph} data-req={x.need} data-note={x.note ? x.label : undefined} /></Fragment>)}
     <label class="ch-l" for="ch-story">지금까지 있었던 일 <small>{min}자 이상</small></label>
-    <textarea id="ch-story" name="story" rows="7" placeholder="언제 어떤 계약을 했고, 무엇이 문제가 됐고, 상대방은 뭐라고 하는지 순서대로 적어 주세요."></textarea>
+    <textarea id="ch-story" name="story" rows="7" placeholder={c.story}></textarea>
     <p class="ch-n"><span data-count>0</span> / {min}자</p>
     <input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" class="ch-hp" />
     <label class="ch-a"><input type="checkbox" name="agree" /><span>상담을 위한 개인정보 수집·이용에 동의합니다. 상담 종료 후 1년 안에 파기합니다. <a href="/privacy">개인정보처리방침</a></span></label>
     <button type="submit">검토 요청하기</button>
     <p class="ch-d" role="status" aria-live="polite"></p>
   </form>
-  <p class="ch-u">소장을 받았거나 기한이 며칠 남지 않았다면 지금 전화해 주세요.<a href={site.phoneHref}>긴급 전화상담</a></p>
+  <p class="ch-u">{c.urgent}<a href={site.phoneHref}>긴급 전화상담</a></p>
 </div>
 
 <script>
@@ -59,7 +82,8 @@ const min = 100;
       const fd = new FormData(f);
       const data: Record<string, unknown> = Object.fromEntries(fd.entries());
       data.topic = fd.getAll('topic'); data.agree = true;
-      data.story = `이메일: ${email.value.trim()}\n\n${story.value.trim()}`; // 접수 내용에 이메일이 빠지지 않도록 본문 맨 앞에도 적는다
+      const notes = [...f.querySelectorAll<HTMLInputElement>('[data-note]')].map((x) => `${x.dataset.note}: ${x.value.trim()}`);
+      data.story = [`이메일: ${email.value.trim()}`, ...notes, '', story.value.trim()].join('\n'); // 접수 항목에 없을 수 있는 칸은 본문 맨 앞에도 적는다
       const h = (window as any).__hit; if (h) { data.sid = h.sid; data.vid = h.vid; }
       const btn = f.querySelector('button') as HTMLButtonElement;
       btn.disabled = true; btn.textContent = '보내는 중…';

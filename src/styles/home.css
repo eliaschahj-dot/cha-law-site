@@ -344,7 +344,6 @@
 .nx .stick{position:sticky;top:120px}
 .nx .mas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;height:600px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(180deg,transparent,#000 8%,#000 92%,transparent)}
 .nx .mas>div{display:grid;gap:14px;align-content:start}
-.nx .mas .m2{margin-top:80px}
 .nx .mas figure{border-radius:20px;overflow:hidden;height:250px}
 .nx .mas img{width:100%;height:100%;object-fit:cover}
 @media(max-width:960px){.nx .k1 .g,.nx .k4 .g,.nx .k5 .g{grid-template-columns:minmax(0,1fr);gap:36px}
@@ -428,7 +427,6 @@
 .nx .stick{position:sticky;top:120px}
 .nx .mas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;height:600px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(180deg,transparent,#000 8%,#000 92%,transparent)}
 .nx .mas>div{display:grid;gap:14px;align-content:start}
-.nx .mas .m2{margin-top:80px}
 .nx .mas figure{border-radius:20px;overflow:hidden;height:250px}
 .nx .mas img{width:100%;height:100%;object-fit:cover}
 @media(max-width:960px){.nx .k1 .g,.nx .k4 .g,.nx .k5 .g{grid-template-columns:minmax(0,1fr);gap:36px}
@@ -545,8 +543,8 @@
 @media(max-width:900px){.nx .rc{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:14px}.nx .rc li:first-child{grid-row:auto}}
 .nx.re .nh h1 .lo{margin-top:12px;font-size:.6em;line-height:1.35;font-weight:700;letter-spacing:-.045em}
 @media(min-width:601px){.nx.re .nh h1{font-size:clamp(56px,6vw,76px)}.nx.re .nh h1 .lo{font-size:.54em}}
-.nx.re .mas>div{align-self:start;margin-top:0;animation:masUp 56s linear infinite}
-.nx.re .mas .m2{animation-direction:reverse}
-.nx.re .mas:hover>div{animation-play-state:paused}
+.nx .mas>div{align-self:start;animation:masUp 56s linear infinite}
+.nx .mas .m2{animation-direction:reverse}
+.nx .mas:hover>div{animation-play-state:paused}
 @keyframes masUp{to{transform:translateY(calc(-50% - 7px))}}
-@media(prefers-reduced-motion:reduce){.nx.re .mas>div{animation:none}}
+@media(prefers-reduced-motion:reduce){.nx .mas>div{animation:none}}

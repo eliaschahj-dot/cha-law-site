@@ -21,6 +21,12 @@ const cases = [
   { tg: '성년후견 개시', bx: '딸 단독 후견인 선임', steps: [['문제', '50대 가장이 근무 중 뇌출혈로 쓰러져 의식이 없는 상태. 예금과 보험이 모두 본인 명의라 병원비가 매일 쌓여도 한 푼도 찾을 수 없었고, 휴대폰도 잠겨 재산 파악조차 어려웠습니다.'], ['해결', '수임 2일 만에(발병 9일 만에) 성년후견 개시 청구서를 접수했습니다. 법원이 요구한 보정 6개 항목에 진단서·진료기록, 생활 사진, 배우자 동의서, 재산목록을 세 차례에 걸쳐 냈습니다.'], ['결과', '심문 1회 뒤 2일 만에 인용. 청구한 대로 딸이 단독 성년후견인으로 선임되고, 법원 허가사항 5가지를 빼고 법정대리권을 제한 없이 받아 예금·보험·통신 업무를 처리할 수 있게 되었습니다.']], t: '뇌출혈로 쓰러진 아버지, 병원비 한 푼을 찾을 수 없던 가족', p: '예금·보험이 모두 본인 명의라 병원비를 찾을 수 없었음', r: '딸 단독 후견인 선임', d: '수임 2일 만에(발병 9일 만에) 청구서를 냈고, 법원 보정 6개 항목에 세 차례 자료를 보냈습니다. 청구한 대로 딸이 단독 후견인이 되어 예금·보험·통신 업무를 처리할 수 있게 되었습니다.', c: '성년후견 · 접수부터 153일' },
 ];
 
+// 소개글 옆 사진: 왼쪽 줄은 위로, 오른쪽 줄은 아래로 계속 흐른다. 이어 보이도록 같은 사진을 두 번 놓는다
+const photos: [string, string][][] = [
+  [['field-03', '청중이 가득 찬 상속 설계 강연장'], ['field-06', '부스에서 계약서 상담 중인 차형진 변호사'], ['field-05', '지역 주민 대상 법률 강연'], ['field-08', '사회적 가치 박람회 부스에서 설명하는 차형진 변호사']],
+  [['consult-citizen', '공익 법률상담에서 시민과 이야기하는 차형진 변호사'], ['field-01', '재산 보호와 상속 설계 강연'], ['field-04', '소셜벤처 박람회 부스'], ['field-07', '강의실에서 강연하는 차형진 변호사']],
+];
+
 const groups: [string, [string, string, string, string?][]][] = [
   ['떠난 뒤 · 분쟁', [['상속재산분할', '/dispute', '형제 간 나누기 다툼'], ['유류분', '/legal-reserve', '미리 받아 간 재산 돌려받기', '1년'], ['기여분', '/contribution', '모신 세월 인정받기', '분할 전'], ['특별수익', '/special-benefit', '생전 증여 반영'], ['상속등기 · 명의신탁', '/registration', '부동산 명의 정리'], ['상속세', '/tax', '나누는 방법과 세금', '6개월']]],
   ['빚 · 상속포기', [['상속포기', '/renunciation', '빚이 더 많을 때', '3개월'], ['한정승인', '/renunciation', '받은 재산 안에서만 갚기', '3개월'], ['상속재산 조회', '/guide/estate-search', '재산·빚 한 번에 찾기'], ['돌아가신 뒤 할 일', '/guide/after-death', '기한 순서대로']]],
@@ -80,8 +86,9 @@ const tagOf = (t: string) => (/유류분/.test(t) ? '유류분' : /포기|한정
     <a class="pill n" href="/inheritance-lawyer">더보기 →</a>
   </div>
   <div class="mas">
-    <div class="m1"><figure><img src="/img/field-03.webp" alt="청중이 가득 찬 상속 설계 강연장" loading="lazy" /></figure><figure><img src="/img/field-06.webp" alt="부스에서 계약서 상담 중인 차형진 변호사" loading="lazy" /></figure><figure><img src="/img/field-05.webp" alt="지역 주민 대상 법률 강연" loading="lazy" /></figure></div>
-    <div class="m2"><figure><img src="/img/consult-citizen.webp" alt="공익 법률상담에서 시민과 이야기하는 차형진 변호사" loading="lazy" /></figure><figure><img src="/img/field-01.webp" alt="재산 보호와 상속 설계 강연" loading="lazy" /></figure><figure><img src="/img/field-04.webp" alt="소셜벤처 박람회 부스" loading="lazy" /></figure></div>
+    {photos.map((col, i) => (
+      <div class={`m${i + 1}`}>{[0, 1].flatMap((n) => col.map(([f, alt]) => <figure aria-hidden={n ? 'true' : undefined}><img src={`/img/${f}.webp`} alt={n ? '' : alt} decoding="async" /></figure>))}</div>
+    ))}
   </div>
 </div></section></div>
 
@@ -164,7 +171,7 @@ const tagOf = (t: string) => (/유류분/.test(t) ? '유류분' : /포기|한정
   lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
   // 섹션 페이드인: 사이트 공통 등장 효과(.rv → .in)에 홈 전용 블록을 더한다
   if (document.documentElement.classList.contains('anim') && 'IntersectionObserver' in window) {
-    const els = Array.from(document.querySelectorAll('.nx .shd, .nx .feat, .nx .mini > *, .nx .steps1 > li, .nx .cnote, .nx .k5 .tx, .nx .mas figure, .nx .split > div:first-child, .nx .board, .nx .chd, .nx .ccards > a')).filter((el) => !el.classList.contains('rv'));
+    const els = Array.from(document.querySelectorAll('.nx .shd, .nx .feat, .nx .mini > *, .nx .steps1 > li, .nx .cnote, .nx .k5 .tx, .nx .mas, .nx .split > div:first-child, .nx .board, .nx .chd, .nx .ccards > a')).filter((el) => !el.classList.contains('rv'));
     const show = (el) => { el.classList.add('in'); setTimeout(() => el.classList.add('settled'), 1400); };
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { show(e.target); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
     els.forEach((el) => {

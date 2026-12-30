@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import ConsultForm from '../components/ConsultForm.astro';
+import ConsultHome from '../components/ConsultHome.astro';
 import { site } from '../data/site';
 import '../styles/marketer.css';
 ---
@@ -46,7 +46,7 @@ import '../styles/marketer.css';
           </ul>
         </div>
       </div>
-      <div class="mk"><ConsultForm /></div>
+      <div><ConsultHome of="in" page="contact" /></div>
     </div>
   </section>
 </Base>

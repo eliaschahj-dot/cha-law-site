@@ -1,8 +1,8 @@
 ---
-/* 두 홈(상속 /, 부동산 /real-estate)의 상담 신청. kim: 진입장벽을 높일 것 → 편지를 읽은 뒤 모든 칸을 적어야 접수된다. (부동산 2026.12.29, 상속 2026.12.30) */
+/* 두 홈과 두 상담 예약 페이지(/contact, /real-estate/contact)의 상담 신청. kim: 진입장벽을 높일 것 → 편지를 읽은 뒤 모든 칸을 적어야 접수된다. (부동산 2026.12.29, 상속 2026.12.30) */
 import { site } from '../data/site';
-interface Props { of: 'in' | 're' }
-const { of } = Astro.props;
+interface Props { of: 'in' | 're'; page?: 'home' | 'contact' }
+const { of, page = 'home' } = Astro.props;
 type Field = { name: string; label: string; ph: string; need: string; note?: boolean }; // note: 접수 항목에 없는 칸이라 상담 내용 앞에 붙여 보낸다
 const c = {
   re: {
@@ -28,6 +28,8 @@ const c = {
   },
 }[of];
 const min = 100;
+// 상담 예약 페이지는 다른 분야 사건도 받는다. 이것을 고르면 분야별 칸은 숨기고 묻지 않는다
+const other = page === 'contact' ? `${c.area} 외 사건` : '';
 ---
 <div class="ch">
     <div class="ch-letter">
@@ -39,12 +41,12 @@ const min = 100;
       <p class="sg">변호사 차형진</p>
     </div>
   <form class="ch-f" method="post" action="/api/contact" novalidate data-min={min}>
-    <input type="hidden" name="area" value={c.area} /><input type="hidden" name="site" value={of} /><input type="hidden" name="source" value={`${c.area} 홈 신청서`} />
+    <input type="hidden" name="area" value={c.area} /><input type="hidden" name="site" value={of} /><input type="hidden" name="source" value={page === 'contact' ? `${c.area} 상담 예약` : `${c.area} 홈 신청서`} />
     <label class="ch-l" for="ch-name">성함</label><input id="ch-name" name="name" type="text" autocomplete="name" />
     <label class="ch-l" for="ch-phone">연락처</label><input id="ch-phone" name="phone" type="tel" placeholder="010-0000-0000" autocomplete="tel" />
     <label class="ch-l" for="ch-email">이메일</label><input id="ch-email" name="email" type="email" placeholder="name@example.com" autocomplete="email" />
-    <fieldset><legend>어떤 분쟁인가요?</legend><div class="ch-k">{c.kinds.map(([k, l]) => <label><input type="radio" name="topic" value={k} /><span>{l}</span></label>)}</div></fieldset>
-    {c.fields.map((x) => <Fragment><label class="ch-l" for={`ch-${x.name}`}>{x.label}</label><input id={`ch-${x.name}`} name={x.name} type="text" placeholder={x.ph} data-req={x.need} data-note={x.note ? x.label : undefined} /></Fragment>)}
+    <fieldset><legend>어떤 분쟁인가요?</legend><div class="ch-k">{c.kinds.map(([k, l]) => <label><input type="radio" name="topic" value={k} /><span>{l}</span></label>)}{other && <label><input type="radio" name="topic" value="기타" data-other={other} /><span>{other}</span></label>}</div></fieldset>
+    <div data-fields>{c.fields.map((x) => <Fragment><label class="ch-l" for={`ch-${x.name}`}>{x.label}</label><input id={`ch-${x.name}`} name={x.name} type="text" placeholder={x.ph} data-req={x.need} data-note={x.note ? x.label : undefined} /></Fragment>)}</div>
     <label class="ch-l" for="ch-story">지금까지 있었던 일 <small>{min}자 이상</small></label>
     <textarea id="ch-story" name="story" rows="7" placeholder={c.story}></textarea>
     <p class="ch-n"><span data-count>0</span> / {min}자</p>
@@ -65,6 +67,13 @@ const min = 100;
     const count = f.querySelector('[data-count]') as HTMLElement;
     const len = () => story.value.trim().length;
     story.addEventListener('input', () => { count.textContent = String(len()); });
+    const fields = f.querySelector('[data-fields]') as HTMLElement;
+    const other = f.querySelector('[data-other]') as HTMLInputElement | null;
+    const asked = <T extends HTMLElement>(q: string) => (fields.hidden ? [] : [...fields.querySelectorAll<T>(q)]);
+    f.querySelectorAll('[name=topic]').forEach((x) => x.addEventListener('change', () => { fields.hidden = !!other?.checked; }));
+    // /contact?topic=유언 처럼 들어오면 미리 고른다
+    const topic = new URLSearchParams(location.search).get('topic');
+    if (topic) f.querySelector<HTMLInputElement>(`[name=topic][value="${CSS.escape(topic)}"]`)?.click();
     f.addEventListener('submit', async (e) => {
       e.preventDefault();
       const stop = (m: string, el?: HTMLElement | null) => { say.textContent = m; el?.focus(); };
@@ -76,14 +85,14 @@ const min = 100;
       const email = f.querySelector('[name=email]') as HTMLInputElement;
       if (!email.value.trim() || !email.checkValidity()) return stop('이메일 주소를 정확히 적어 주세요.', email);
       if (!f.querySelector('[name=topic]:checked')) return stop('어떤 분쟁인지 하나를 골라 주세요.', f.querySelector('[name=topic]') as HTMLElement);
-      for (const el of f.querySelectorAll<HTMLInputElement>('[data-req]')) if (!el.value.trim()) return stop(`${el.dataset.req} 적어 주세요.`, el);
+      for (const el of asked<HTMLInputElement>('[data-req]')) if (!el.value.trim()) return stop(`${el.dataset.req} 적어 주세요.`, el);
       if (len() < min) return stop(`지금까지 있었던 일을 ${min}자 이상 적어 주세요. ${min - len()}자가 더 필요합니다.`, story);
       if (!agree.checked) return stop('개인정보 수집·이용에 동의해 주셔야 접수됩니다.', agree);
       const fd = new FormData(f);
       const data: Record<string, unknown> = Object.fromEntries(fd.entries());
       data.topic = fd.getAll('topic'); data.agree = true;
-      const notes = [...f.querySelectorAll<HTMLInputElement>('[data-note]')].map((x) => `${x.dataset.note}: ${x.value.trim()}`);
-      data.story = [`이메일: ${email.value.trim()}`, ...notes, '', story.value.trim()].join('\n'); // 접수 항목에 없을 수 있는 칸은 본문 맨 앞에도 적는다
+      const notes = asked<HTMLInputElement>('[data-note]').map((x) => `${x.dataset.note}: ${x.value.trim()}`);
+      data.story = [`이메일: ${email.value.trim()}`, ...(other?.checked ? [`분야: ${other.dataset.other}`] : []), ...notes, '', story.value.trim()].join('\n'); // 접수 항목에 없을 수 있는 칸은 본문 맨 앞에도 적는다
       const h = (window as any).__hit; if (h) { data.sid = h.sid; data.vid = h.vid; }
       const btn = f.querySelector('button') as HTMLButtonElement;
       btn.disabled = true; btn.textContent = '보내는 중…';
@@ -91,7 +100,7 @@ const min = 100;
         const r = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
         const j = await r.json().catch(() => ({}));
         if (!r.ok || !j.ok) throw new Error('fail');
-        say.textContent = '접수되었습니다. 변호사가 직접 읽고 연락드리겠습니다.'; f.reset(); count.textContent = '0';
+        say.textContent = '접수되었습니다. 변호사가 직접 읽고 연락드리겠습니다.'; f.reset(); fields.hidden = false; count.textContent = '0';
       } catch { say.textContent = '전송에 실패했습니다. 전화로 연락 주시면 바로 안내드리겠습니다.'; }
       finally { btn.disabled = false; btn.textContent = '검토 요청하기'; }
     });
@@ -111,11 +120,11 @@ const min = 100;
 .ch fieldset{border:0;margin:26px 0 0;padding:0}.ch legend,.ch-l{display:block;padding:0;margin:26px 0 10px;font-size:16px;font-weight:700}
 .ch-l small{margin-left:6px;font-size:13.5px;font-weight:500;color:var(--ink3)}
 .ch-k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.ch-k label{position:relative;cursor:pointer}.ch-k input{position:absolute;opacity:0;inset:0}
+.ch-k label:last-child:nth-child(odd){grid-column:1/-1}.ch-k label{position:relative;cursor:pointer}.ch-k input{position:absolute;opacity:0;inset:0}
 .ch-k span{display:flex;align-items:center;justify-content:center;min-height:52px;border:1px solid var(--ln);border-radius:14px;font-size:16px;font-weight:600;background:#fff}
 .ch-k :checked+span{background:var(--n);border-color:var(--n);color:#fff}.ch-k :focus-visible+span{outline:3px solid #9FC0F0;outline-offset:2px}
-.ch-f>input[type=text],.ch-f>input[type=tel],.ch-f>input[type=email],.ch-f textarea{display:block;width:100%;padding:15px 18px;border:1px solid var(--ln);border-radius:14px;background:#fff;font:inherit;font-size:16px;line-height:1.7;color:var(--ink)}
-.ch-f textarea{resize:vertical}.ch-f>input:focus,.ch-f textarea:focus{outline:2px solid var(--bl);border-color:var(--bl)}
+.ch-f input[type=text]:not(.ch-hp),.ch-f>input[type=tel],.ch-f>input[type=email],.ch-f textarea{display:block;width:100%;padding:15px 18px;border:1px solid var(--ln);border-radius:14px;background:#fff;font:inherit;font-size:16px;line-height:1.7;color:var(--ink)}
+.ch-f textarea{resize:vertical}.ch-f input:focus,.ch-f textarea:focus{outline:2px solid var(--bl);border-color:var(--bl)}
 .ch-n{margin:8px 0 0;text-align:right;font-size:13.5px;color:var(--ink3)}
 .ch-f>.ch-hp{position:absolute;left:-9999px;width:1px}
 .ch-a input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--bl)}

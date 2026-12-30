@@ -478,3 +478,4 @@
 {"id": "224516568197", "slug": "Commercial-Lease-Premium-Recovery-2", "keyword": "상가 권리금 회수", "title": "상가 권리금 회수, 건물주가 새 임차인을 거부할 때 확인할 기준", "sim": 0.077, "kw": 6, "in": 4649, "out": 5568, "chars": 2707}
 {"id": "224524963908", "slug": "Contribution-Share-Claim-Inheritance", "keyword": "기여분 청구", "title": "기여분 청구 요건과 절차, 부모를 모신 자녀의 상속분은 어떻게 달라질까", "sim": 0.059, "kw": 6, "in": 4840, "out": 5217, "chars": 2853}
 {"id": "224524969241", "slug": "Will-Invalidity-Lawsuit", "keyword": "유언장 무효소송", "title": "유언장 무효소송 준비, 주소가 빠진 자필 유언장의 효력 판단 기준", "sim": 0.038, "kw": 6, "in": 5205, "out": 5489, "chars": 2667}
+{"id": "224533437024", "slug": "Adult-Guardian-Qualification", "keyword": "성년후견인 자격", "title": "성년후견인 자격, 직장과 대출이 있는 자녀도 후견인이 될 수 있을까", "sim": 0.07, "kw": 6, "in": 10002, "out": 13873, "chars": 2718}
